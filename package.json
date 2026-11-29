@@ -12,6 +12,6 @@
   "license": "ISC",
   "packageManager": "pnpm@12.16.1",
   "devDependencies": {
-    "zenn-cli": "^0.5.13"
+    "zenn-cli": "^0.5.17"
   }
 }
