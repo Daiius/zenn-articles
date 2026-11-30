@@ -1,9 +1,10 @@
 ---
-title: "SSH 先の Claude Code に手元のマイクで音声入力する話"
+title: "ssh 先の Claude Code に手元のマイクで音声入力する話"
 emoji: "🎙️"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ssh", "claudecode", "voice", "音声認識", "rust"]
 published: false
+published_at: 2026-12-01 7:30
 ---
 
 ## この記事が刺さりそうな方
@@ -20,7 +21,7 @@ remote control を使用すれば Claude アプリから音声入力できます
 
 
 ## 作ったもの
-普段の ssh 接続を行う際に、.ssh/config に追記した設定で音声入力関連の処理を起動する、軽量な仕組みを作りました。
+普段の ssh 接続をする際に、`.ssh/config` に追記した設定で音声入力関連の処理を起動する、軽量な仕組みを作りました。
 @[card](https://github.com/Daiius/micmux#readme)
 
 
@@ -561,25 +562,25 @@ flowchart TD
 <line class="ll" x1="450" y1="52" x2="450" y2="302"/>
 <line class="ll" x1="630" y1="52" x2="630" y2="302"/>
 <g class="rows">
-<g class="m m1"><path d="M90 77.44h30v14h-26" marker-end="url(#sqa)"/><text x="126" y="89.44" text-anchor="start" style="font-size:14px">SSH 接続を開始</text></g>
+<g class="m m1"><path d="M90 77.44h30v14h-26" marker-end="url(#sqa)"/><text x="126" y="89.44" text-anchor="start" style="font-size:14px">ssh 接続を開始</text></g>
 <g class="m m2 auto"><path d="M90 118.44L266 118.44" marker-end="url(#sqa)"/><text x="180.0" y="111.44" text-anchor="middle" style="font-size:14px">Match exec で micmux connect を自動起動</text></g>
-<g class="m m2 auto"><path d="M270 152.44L446 152.44" marker-end="url(#sqa)"/><text x="360.0" y="145.44" text-anchor="middle" style="font-size:14px">micmux bridge を起動（SSH 経由）</text></g>
+<g class="m m2 auto"><path d="M270 152.44L446 152.44" marker-end="url(#sqa)"/><text x="360.0" y="145.44" text-anchor="middle" style="font-size:14px">micmux bridge を起動（ssh 経由）</text></g>
 <g class="m m3 note n-start"><rect x="15.0" y="168" width="690.0" height="26" rx="4"/><text x="360.0" y="186.04" text-anchor="middle" style="font-size:14px">音声入力の開始シーケンス</text></g>
 <g class="m m3"><path d="M90 220.44L626 220.44" marker-end="url(#sqa)"/><text x="360.0" y="213.44" text-anchor="middle" style="font-size:14px">音声入力をトリガー（Space 長押しなど）</text></g>
 <g class="m m4 auto"><path d="M630 254.44L454 254.44" marker-end="url(#sqa)"/><text x="540.0" y="247.44" text-anchor="middle" style="font-size:14px">マイクを使用</text></g>
 <g class="m m5 auto"><path d="M450 281.44h30v14h-26" marker-end="url(#sqa)"/><text x="486" y="293.44" text-anchor="start" style="font-size:14px">音声入力開始を検出</text></g>
-<g class="m m6 auto"><path d="M450 322.44L274 322.44" marker-end="url(#sqa)"/><text x="360.0" y="315.44" text-anchor="middle" style="font-size:14px">START（SSH 経由）</text></g>
+<g class="m m6 auto"><path d="M450 322.44L274 322.44" marker-end="url(#sqa)"/><text x="360.0" y="315.44" text-anchor="middle" style="font-size:14px">START（ssh 経由）</text></g>
 <g class="m m7 auto"><path d="M270 349.44h30v14h-26" marker-end="url(#sqa)"/><text x="306" y="361.44" text-anchor="start" style="font-size:14px">接続元のマイク使用開始</text></g>
 <g class="m m8 note"><rect x="19.0" y="372" width="142.0" height="26" rx="4"/><text x="90.0" y="390.04" text-anchor="middle" style="font-size:14px">「こんにちは！」</text></g>
 <g class="m m8"><path d="M90 424.44L266 424.44" marker-end="url(#sqa)"/></g>
-<g class="m m9"><path d="M270 458.44L446 458.44" marker-end="url(#sqa)"/><text x="360.0" y="451.44" text-anchor="middle" style="font-size:14px">音声（SSH 経由）「こんにちは！」</text></g>
+<g class="m m9"><path d="M270 458.44L446 458.44" marker-end="url(#sqa)"/><text x="360.0" y="451.44" text-anchor="middle" style="font-size:14px">音声（ssh 経由）「こんにちは！」</text></g>
 <g class="m m10"><path d="M450 492.44L626 492.44" marker-end="url(#sqa)"/><text x="540.0" y="485.44" text-anchor="middle" style="font-size:14px">音声入力</text></g>
 <g class="m m10 note"><rect x="559.0" y="508" width="142.0" height="26" rx="4"/><text x="630.0" y="526.04" text-anchor="middle" style="font-size:14px">「こんにちは！」</text></g>
 <g class="m m11 note n-end"><rect x="15.0" y="542" width="690.0" height="26" rx="4"/><text x="360.0" y="560.04" text-anchor="middle" style="font-size:14px">音声入力の終了シーケンス</text></g>
 <g class="m m11"><path d="M90 594.44L626 594.44" marker-end="url(#sqa)"/><text x="360.0" y="587.44" text-anchor="middle" style="font-size:14px">音声入力を終了（Space 離すなど）</text></g>
 <g class="m m12 auto"><path d="M630 628.44L454 628.44" marker-end="url(#sqa)"/><text x="540.0" y="621.44" text-anchor="middle" style="font-size:14px">マイク使用終了</text></g>
 <g class="m m13 auto"><path d="M450 655.44h30v14h-26" marker-end="url(#sqa)"/><text x="486" y="667.44" text-anchor="start" style="font-size:14px">音声入力終了を検出</text></g>
-<g class="m m14 auto"><path d="M450 696.44L274 696.44" marker-end="url(#sqa)"/><text x="360.0" y="689.44" text-anchor="middle" style="font-size:14px">STOP（SSH 経由）</text></g>
+<g class="m m14 auto"><path d="M450 696.44L274 696.44" marker-end="url(#sqa)"/><text x="360.0" y="689.44" text-anchor="middle" style="font-size:14px">STOP（ssh 経由）</text></g>
 <g class="m m15 auto"><path d="M270 723.44h30v14h-26" marker-end="url(#sqa)"/><text x="306" y="735.44" text-anchor="start" style="font-size:14px">接続元のマイク使用終了</text></g>
 <g class="m m16"><path d="M90 757.44h30v14h-26" marker-end="url(#sqa)"/><text x="126" y="769.44" text-anchor="start" style="font-size:14px">ssh 切断</text></g>
 <g class="m m17 auto"><path d="M90 798.44L266 798.44" marker-end="url(#sqa)"/><text x="180.0" y="791.44" text-anchor="middle" style="font-size:14px">micmux connect が自動で終了</text></g>
@@ -611,7 +612,7 @@ flowchart TD
 <line class="ll" x1="225" y1="58" x2="225" y2="287"/>
 <line class="ll" x1="315" y1="58" x2="315" y2="287"/>
 <g class="rows">
-<g class="m m1"><path d="M45 81.46000000000001h30v14h-26" marker-end="url(#sqb)"/><text x="81" y="93.46000000000001" text-anchor="start" style="font-size:13px">SSH 接続</text></g>
+<g class="m m1"><path d="M45 81.46000000000001h30v14h-26" marker-end="url(#sqb)"/><text x="81" y="93.46000000000001" text-anchor="start" style="font-size:13px">ssh 接続</text></g>
 <g class="m m2 auto"><path d="M45 119.46000000000001L131 119.46000000000001" marker-end="url(#sqb)"/><text x="90.0" y="112.46000000000001" text-anchor="middle" style="font-size:13px">connect 起動</text></g>
 <g class="m m2 auto"><path d="M135 150.46L221 150.46" marker-end="url(#sqb)"/><text x="180.0" y="143.46" text-anchor="middle" style="font-size:13px">bridge 起動</text></g>
 <g class="m m3 note n-start"><rect x="4.0" y="165" width="352.0" height="23" rx="4"/><text x="180.0" y="181.18" text-anchor="middle" style="font-size:13px">音声入力の開始シーケンス</text></g>
@@ -652,7 +653,7 @@ flowchart TD
 <text x="315" y="36.0" text-anchor="middle" style="font-size:13px">Claude</text><text x="315" y="52.0" text-anchor="middle" style="font-size:13px">Code</text>
 <circle class="lamp" cx="167.0" cy="27" r="5"/>
 </svg>
-<div class="cap"><span class="c1"><b class="tag t-conn">接続・切断</b>1. いつも通り SSH 接続を開始します。</span><span class="c2"><b class="tag t-conn">接続・切断</b>2. .ssh/config の Match exec で micmux connect が起動し、connect が SSH 経由で micmux bridge を起動します。</span><span class="c3"><b class="tag t-start">音声入力の開始</b>3. Claude Code で音声入力をトリガーします（Space 長押しなど）。</span><span class="c4"><b class="tag t-start">音声入力の開始</b>4. Claude Code がマイクを使い始めます。使うのは bridge が用意した仮想マイクです。</span><span class="c5"><b class="tag t-start">音声入力の開始</b>5. bridge が音声入力の開始を検出します。</span><span class="c6"><b class="tag t-start">音声入力の開始</b>6. bridge が START を SSH 経由で手元へ送ります。</span><span class="c7"><b class="tag t-start">音声入力の開始</b>7. 接続元（手元）のマイクを使い始めます。</span><span class="c8"><b class="tag t-start">音声入力の開始</b>8. 手元のマイクに向かって「こんにちは！」と話します。</span><span class="c9"><b class="tag t-start">音声入力の開始</b>9. 音声が SSH 経由で bridge へ届きます。</span><span class="c10"><b class="tag t-start">音声入力の開始</b>10. bridge から Claude Code へ音声入力として渡り、「こんにちは！」が入力されます。</span><span class="c11"><b class="tag t-end">音声入力の終了</b>11. 音声入力を終了します（Space を離すなど）。</span><span class="c12"><b class="tag t-end">音声入力の終了</b>12. Claude Code がマイクの使用を終えます。</span><span class="c13"><b class="tag t-end">音声入力の終了</b>13. bridge が音声入力の終了を検出します。</span><span class="c14"><b class="tag t-end">音声入力の終了</b>14. bridge が STOP を SSH 経由で手元へ送ります。</span><span class="c15"><b class="tag t-end">音声入力の終了</b>15. 接続元のマイクの使用を終えます。</span><span class="c16"><b class="tag t-conn">接続・切断</b>16. 作業を終えて ssh を切断します。</span><span class="c17"><b class="tag t-conn">接続・切断</b>17. ssh の終了に気づいて micmux connect が終了します。接続が切れた micmux bridge も後片付けをして終了します。</span></div>
+<div class="cap"><span class="c1"><b class="tag t-conn">接続・切断</b>1. いつも通り ssh 接続を開始します。</span><span class="c2"><b class="tag t-conn">接続・切断</b>2. .ssh/config の Match exec で micmux connect が起動し、connect が ssh 経由で micmux bridge を起動します。</span><span class="c3"><b class="tag t-start">音声入力の開始</b>3. Claude Code で音声入力をトリガーします（Space 長押しなど）。</span><span class="c4"><b class="tag t-start">音声入力の開始</b>4. Claude Code がマイクを使い始めます。使うのは bridge が用意した仮想マイクです。</span><span class="c5"><b class="tag t-start">音声入力の開始</b>5. bridge が音声入力の開始を検出します。</span><span class="c6"><b class="tag t-start">音声入力の開始</b>6. bridge が START を ssh 経由で手元へ送ります。</span><span class="c7"><b class="tag t-start">音声入力の開始</b>7. 接続元（手元）のマイクを使い始めます。</span><span class="c8"><b class="tag t-start">音声入力の開始</b>8. 手元のマイクに向かって「こんにちは！」と話します。</span><span class="c9"><b class="tag t-start">音声入力の開始</b>9. 音声が ssh 経由で bridge へ届きます。</span><span class="c10"><b class="tag t-start">音声入力の開始</b>10. bridge から Claude Code へ音声入力として渡り、「こんにちは！」が入力されます。</span><span class="c11"><b class="tag t-end">音声入力の終了</b>11. 音声入力を終了します（Space を離すなど）。</span><span class="c12"><b class="tag t-end">音声入力の終了</b>12. Claude Code がマイクの使用を終えます。</span><span class="c13"><b class="tag t-end">音声入力の終了</b>13. bridge が音声入力の終了を検出します。</span><span class="c14"><b class="tag t-end">音声入力の終了</b>14. bridge が STOP を ssh 経由で手元へ送ります。</span><span class="c15"><b class="tag t-end">音声入力の終了</b>15. 接続元のマイクの使用を終えます。</span><span class="c16"><b class="tag t-conn">接続・切断</b>16. 作業を終えて ssh を切断します。</span><span class="c17"><b class="tag t-conn">接続・切断</b>17. ssh の終了に気づいて micmux connect が終了します。接続が切れた micmux bridge も後片付けをして終了します。</span></div>
 <div class="lg">実線: 人の操作と音声 / 点線: 自動で動く部分</div>
 </div>
 ```
@@ -669,23 +670,23 @@ sequenceDiagram
     participant bridge as micmux<br>bridge
     participant tmux as Claude Code
   end
-  term ->> term : SSH 接続を開始
+  term ->> term : ssh 接続を開始
   activate term
   term -->> connect : .ssh/config の<br>Match execで<br>接続時に自動実行
   activate connect
-  term -->> bridge : 
+  connect -->> bridge : 
   activate bridge
   note over term, tmux : 音声入力の開始シーケンス
   term ->> tmux : 音声入力をトリガー（Space 長押しなど）
   tmux -->> bridge : マイクを使用
   bridge -->> bridge : 音声入力開始を検出
   activate bridge
-  bridge -->> connect : START（SSH 経由）
+  bridge -->> connect : START（ssh 経由）
   connect -->> connect : 接続元の<br>マイク使用開始
   activate connect
   note over term : "こんにちは！"
   term ->> connect : 
-  connect ->> bridge : 音声（SSH 経由）<br>"こんにちは！"
+  connect ->> bridge : 音声（ssh 経由）<br>"こんにちは！"
   bridge ->> tmux : 音声入力
   note over tmux : "こんにちは！"
 
@@ -693,14 +694,14 @@ sequenceDiagram
   term ->> tmux : 音声入力を終了（Space 離すなど）
   tmux -->> bridge : マイク使用終了
   bridge -->> bridge : 音声入力終了を検出
-  bridge -->> connect : STOP（SSH 経由）
+  bridge -->> connect : STOP（ssh 経由）
   deactivate bridge
   connect -->> connect : 接続元の<br>マイク使用終了
   deactivate connect
   term ->> term : ssh 切断
   deactivate term
   term -->> connect : 自動で終了
-  term -->> bridge : 
+  connect -->> bridge : 
   deactivate bridge
   deactivate connect
 ```
@@ -720,29 +721,27 @@ micmux bridge は「仮想マイクから録音しているアプリがあるか
 
 ### そこまでするなら OS 標準の音声入力でも...
 手元の OS 標準の音声入力機能などでテキストを送る方が簡単です。
-Claude Code 標準の音声認識はコーディング向けに語彙が調整されているそうで、この操作感をそのまま得るためにちょっと頑張ってみました。
+Claude Code 標準の音声認識はコーディング向けに語彙が調整されているそうで、その恩恵を得るためちょっと頑張ってみました。
 
 
 ## おわりに
 
-- 目標通りにリモート開発環境での Claude Code 音声認識に、必要なタイミングで手元のマイクを有効化して音声認識できました！
+- 目標通りにリモート開発環境の Claude Code に、必要なタイミングのみ手元のマイクを有効化して音声入力できました！
 - 仕組みとしては特定のアプリに依存しないので、他のツールでも試してみたいです
 - 自作 CLI の bellmux と同じく ssh 越しの環境でも使える小さな道具の 1 つとして、まずまずの構成にできたと思います
-- 同じような思想で、ssh 越しの Claude Code 使用で kitty プロトコルでの画像表示ができるターミナル向けに、inline-images も開発しています
+- 同じような思想で、ssh 越しの Claude Code 使用で kitty プロトコルでの画像表示する、claude-inline-images も開発しています
 
 @[card](https://github.com/Daiius/bellmux#readme)
 
 @[card](https://github.com/Daiius/claude-inline-images#readme)
 
 
-## 先行例との比較
-
-### 先行例
+## 先行例
 
 - [omcnoe/claude-voice-tunnel](https://github.com/omcnoe/claude-voice-tunnel): 独自 TCP を `ssh -L` で転送。接続先は PipeWire の null sink
 - [MatteoSid/Claude-SSH-Voice-Tunnel](https://github.com/MatteoSid/Claude-SSH-Voice-Tunnel)（PyPI の `claude-ssh-voice`）: `ssh -R` で転送。接続先に偽の `arecord` / `rec` を置く
 - [slevin-7/mic-serve](https://github.com/slevin-7/mic-serve): `ssh` + `nc` で Mac につなぐ。接続先に `arecord` のスタブを置く
 - [eight8 さんの記事](https://zenn.dev/eight8/articles/0714b324a05726): `ncat --ssl` で常時送信。接続先は PulseAudio の null-sink
 - [claude-fleet PR #447](https://github.com/martin-janci/claude-fleet/pull/447): デスクトップアプリから websocket で中継。接続先に `arecord` のスタブ
-- [rayfish/manymux #19](https://github.com/rayfish/manymux/issues/19): SSH の通り道でマイクを転送したいという要望（実装はまだ）
+- [rayfish/manymux #19](https://github.com/rayfish/manymux/issues/19): ssh の通り道でマイクを転送したいという要望（実装はまだ）
 
