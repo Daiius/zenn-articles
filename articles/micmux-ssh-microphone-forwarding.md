@@ -2,7 +2,7 @@
 title: "SSH 先の Claude Code に手元のマイクで音声入力する話"
 emoji: "🎙️"
 type: "tech" # tech: 技術記事 / idea: アイデア
-topics: ["ssh", "claudecode", "pipewire", "pulseaudio", "rust"]
+topics: ["ssh", "claudecode", "voice", "音声認識", "rust"]
 published: false
 ---
 
@@ -12,9 +12,9 @@ published: false
 - 手元の端末のマイクから、ssh 先マシンで音声入力を使用したい方
 
 ## Claude アプリで良くないですか？ → 9割くらいそうかも...
-remote control を使用すれば Claude アプリから音声入力できます...
+remote control を使用すれば Claude アプリから音声入力できます。
 
-ですが最初に `claude` コマンドをリポジトリ中で打つときにはターミナル + ssh からですし、ちょっとしたコマンドを手動で実行したかったり...
+ですが最初に `claude` コマンドをリポジトリ中で打つときにはターミナル + ssh からですし、ちょっとしたコマンドを手動で実行したかったりします。
 
 そこで Claude アプリとターミナルを行き来しなくても済むようにしたい、という計画を立てています。今回は音声入力を ssh 越しの Claude Code でも行えるように工夫してみました。
 
@@ -42,11 +42,20 @@ remote control を使用すれば Claude アプリから音声入力できます
 .mm .sp-release{display:none !important}
 .mm:has(#mm-sp1:checked) .sp-press{display:none !important}
 .mm:has(#mm-sp1:checked) .sp-release{display:flex !important}
+.mm .cap{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:30px;border-radius:7px;
+background:linear-gradient(#fff,#eef2f7);border:1px solid #94a3b8;box-shadow:0 4px 0 #94a3b8,0 5px 6px rgba(15,23,42,.15);
+font-size:12px;font-weight:600;letter-spacing:.04em;color:#475569;transform:translateY(-2px)}
+.mm .sp-press:active .cap,.mm .sp-release .cap{transform:translateY(2px);box-shadow:0 0 0 #94a3b8,0 1px 2px rgba(15,23,42,.2);
+background:linear-gradient(#dbeafe,#bfdbfe);border-color:#2563eb;color:#1d4ed8}
+@keyframes mm-capdn{from{transform:translateY(-2px);box-shadow:0 4px 0 #94a3b8,0 5px 6px rgba(15,23,42,.15)}}
+@keyframes mm-capup{from{transform:translateY(2px);box-shadow:0 0 0 #94a3b8;background:#bfdbfe;border-color:#2563eb}}
+.mm:has(#mm-sp1:checked) .sp-release .cap{animation:mm-capdn .12s ease-out}
+.mm:has(#mm-sp2:checked) .sp-press .cap{animation:mm-capup .18s ease-out}
 .mm .sw{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:#cbd5e1;transition:background .2s}
 .mm .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
 .mm:has(#mm-armed:checked) label[for=mm-armed],.mm .sp-release{border-color:#2563eb;background:#eff6ff}
-.mm:has(#mm-armed:checked) label[for=mm-armed] .sw,.mm .sp-release .sw{background:#2563eb}
-.mm:has(#mm-armed:checked) label[for=mm-armed] .sw::after,.mm .sp-release .sw::after{transform:translateX(16px)}
+.mm:has(#mm-armed:checked) label[for=mm-armed] .sw{background:#2563eb}
+.mm:has(#mm-armed:checked) label[for=mm-armed] .sw::after{transform:translateX(16px)}
 .mm svg{width:100%;height:auto}
 .mm .bx{fill:#f8fafc;stroke:#cbd5e1}
 .mm .pipe{fill:#eef2ff;stroke:#a5b4fc;stroke-dasharray:6 4}
@@ -62,8 +71,12 @@ remote control を使用すれば Claude アプリから音声入力できます
 .mm .sig circle,.mm .det{fill:#f59e0b}
 .mm .sig text{font-size:10px;font-weight:700;fill:#b45309}
 .mm .deny{fill:#dc2626;font-size:12px;font-weight:700}
-.mm .lamp{fill:#e5e7eb;stroke:#94a3b8}
-.mm .lampr{fill:#ef4444;stroke:#b91c1c}
+.mm .mic path,.mm .mic line{fill:none;stroke-width:1.6;stroke-linecap:round}
+.mm .lamp rect{fill:#e5e7eb;stroke:#94a3b8}.mm .lamp path,.mm .lamp line{stroke:#94a3b8}
+.mm .micon rect{fill:#ef4444;stroke:#b91c1c}.mm .micon path,.mm .micon line{stroke:#b91c1c}
+.mm .ring{fill:none;stroke:#ef4444;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:mm-ring 1.4s ease-out infinite}
+.mm .ring.r2{animation-delay:.7s}
+@keyframes mm-ring{from{transform:scale(.6);opacity:.8}to{transform:scale(1.8);opacity:0}}
 .mm .ifarmed,.mm .ifdis{opacity:0;transition:opacity .2s}
 .mm:has(#mm-armed:checked) .ifarmed,.mm:not(:has(#mm-armed:checked)) .ifdis{opacity:1}
 .mm .wide{--d:350px;--v:30px}.mm .narrow{--d:150px;--v:22px}
@@ -125,14 +138,14 @@ remote control を使用すれば Claude アプリから音声入力できます
 .mm:has(#mm-armed:checked) .ph-a,.mm:not(:has(#mm-armed:checked)) .ph-d{display:inline !important}
 .mm .wide{display:block}.mm .narrow{display:none}
 @media (max-width:679px){.mm .wide{display:none}.mm .narrow{display:block}}
-@media (max-width:679px){.mm .status{min-height:7.5em}}
+@media (max-width:679px){.mm .status{min-height:7.5em}.mm .cap{width:62px}.mm .ctl label{gap:8px}}
 </style>
 <div class="mm">
 <input type="checkbox" id="mm-armed" checked><input type="radio" name="mm-sp" id="mm-sp0" checked><input type="radio" name="mm-sp" id="mm-sp1"><input type="radio" name="mm-sp" id="mm-sp2">
 <div class="ctl">
 <label for="mm-armed"><span class="sw"></span><span>armed<small>録音を許可</small></span></label>
-<label class="sp-press" for="mm-sp1"><span class="sw"></span><span>Space を押す<small>録音を始める</small></span></label>
-<label class="sp-release" for="mm-sp2"><span class="sw"></span><span>Space を離す<small>録音を終える</small></span></label>
+<label class="sp-press" for="mm-sp1"><span class="cap">Space</span><span>を押す<small>録音を始める</small></span></label>
+<label class="sp-release" for="mm-sp2"><span class="cap">Space</span><span>を離す<small>録音を終える</small></span></label>
 </div>
 <svg class="wide" viewBox="0 0 720 236" role="img" aria-label="micmux の通信の流れ">
 <rect class="bx" x="8" y="8" width="190" height="220" rx="10"/>
@@ -166,7 +179,7 @@ remote control を使用すれば Claude アプリから音声入力できます
 <rect class="node" x="28" y="130" width="150" height="40" rx="6"/><text x="103.0" y="154.5" text-anchor="middle">micmux connect</text>
 <rect class="node app" x="542" y="52" width="150" height="40" rx="6"/><text x="617.0" y="76.5" text-anchor="middle">tmux / Claude Code</text>
 <rect class="node brid" x="542" y="130" width="150" height="40" rx="6"/><text x="617.0" y="154.5" text-anchor="middle">micmux bridge</text>
-<circle class="lamp" cx="48" cy="206" r="8"/><g class="ifarmed"><circle class="lampr" cx="48" cy="206" r="8"/></g><text class="small" x="62" y="210">手元のマイク</text>
+<g class="mic lamp" transform="translate(48 206) scale(1)"><rect x="-4" y="-10" width="8" height="13" rx="4"/><path d="M-7.5 -1.5a7.5 7.5 0 0 0 15 0"/><line x1="0" y1="6" x2="0" y2="9.5"/><line x1="-4" y1="9.5" x2="4" y2="9.5"/></g><g class="ifarmed"><g class="lampr"><circle class="ring" cx="48" cy="206" r="11"/><circle class="ring r2" cx="48" cy="206" r="11"/><g class="mic micon" transform="translate(48 206) scale(1)"><rect x="-4" y="-10" width="8" height="13" rx="4"/><path d="M-7.5 -1.5a7.5 7.5 0 0 0 15 0"/><line x1="0" y1="6" x2="0" y2="9.5"/><line x1="-4" y1="9.5" x2="4" y2="9.5"/></g></g></g><text class="small" x="72" y="210">手元のマイク</text>
 <g class="ifdis"><text class="deny" x="103" y="190" text-anchor="middle">✕ 拒否（disarmed）</text></g>
 </svg>
 <svg class="narrow" viewBox="0 0 360 262" role="img" aria-label="micmux の通信の流れ">
@@ -202,7 +215,7 @@ remote control を使用すれば Claude アプリから音声入力できます
 <rect class="node" x="9" y="118" width="90" height="44" rx="6"/><text x="54.0" y="137.0" text-anchor="middle">micmux</text><text x="54.0" y="154.0" text-anchor="middle">connect</text>
 <rect class="node app" x="261" y="44" width="90" height="44" rx="6"/><text x="306.0" y="63.0" text-anchor="middle">tmux /</text><text x="306.0" y="80.0" text-anchor="middle" style="font-size:12px">Claude Code</text>
 <rect class="node brid" x="261" y="118" width="90" height="44" rx="6"/><text x="306.0" y="137.0" text-anchor="middle">micmux</text><text x="306.0" y="154.0" text-anchor="middle">bridge</text>
-<circle class="lamp" cx="22" cy="198" r="7"/><g class="ifarmed"><circle class="lampr" cx="22" cy="198" r="7"/></g><text class="small" x="34" y="202">マイク</text>
+<g class="mic lamp" transform="translate(22 198) scale(0.9)"><rect x="-4" y="-10" width="8" height="13" rx="4"/><path d="M-7.5 -1.5a7.5 7.5 0 0 0 15 0"/><line x1="0" y1="6" x2="0" y2="9.5"/><line x1="-4" y1="9.5" x2="4" y2="9.5"/></g><g class="ifarmed"><g class="lampr"><circle class="ring" cx="22" cy="198" r="10"/><circle class="ring r2" cx="22" cy="198" r="10"/><g class="mic micon" transform="translate(22 198) scale(0.9)"><rect x="-4" y="-10" width="8" height="13" rx="4"/><path d="M-7.5 -1.5a7.5 7.5 0 0 0 15 0"/><line x1="0" y1="6" x2="0" y2="9.5"/><line x1="-4" y1="9.5" x2="4" y2="9.5"/></g></g></g><text class="small" x="42" y="202">マイク</text>
 <g class="ifdis"><text class="deny" x="54" y="180" text-anchor="middle">✕ 拒否</text></g>
 </svg>
 <div class="status">
@@ -702,35 +715,34 @@ micmux bridge は「仮想マイクから録音しているアプリがあるか
 接続先で想定外のプロセスが仮想マイクを開いても、手元のマイクが有効になります。そういう使い方をしたいならむしろ便利ですが、気をつけておきたいところです。
 
 :::
-> 自分しか使わない信頼できるホストなら、常に armed にしておいて構いません（私はそうしています）。
-共有のサーバーなど、接続先で何が動くか分からない場合は armed を外しておき、使うときだけ `micmux arm` や `micmux toggle` で有効にするのが安全です。
+> 自分しか使わない信頼できるホストなら、常に armed にしておいて構いません。
+> 共有のサーバーなど、接続先で何が動くか分からない場合は使うときだけ `micmux arm` や `micmux toggle` で有効にするのが安全です。
 
+### そこまでするなら OS 標準の音声入力でも...
+手元の OS 標準の音声入力機能などでテキストを送る方が簡単です。
+Claude Code 標準の音声認識はコーディング向けに語彙が調整されているそうで、この操作感をそのまま得るためにちょっと頑張ってみました。
 
-<!-- 構成メモ。各節の箇条書きを本文に置き換えていく -->
-
-## どう使うのか
-
-<!-- TODO: デモ（gif か動画）。macOS から SSH 先の Claude Code に日本語で話しかける様子 -->
-
-- 接続元で `micmux connect dev-server --set-default`
-- 接続先ではいつも通り Claude Code の `/voice`。スペースキーを押しているあいだだけ録音される
-- `~/.ssh/config` に 2 行足せば、`ssh dev-server` に連動して裏で起動・終了する
-
-## なぜ音声のまま送るのか
-
-- 手元で文字起こししてテキストを送る方が簡単だが、それだと Claude Code 標準の音声認識を使えない
-- 日本語と技術用語が混ざる入力を、認識エンジンを自分で選ばずに任せたかった
 
 ## おわりに
 
-- 現時点で確かめた相手は Claude Code だけ（Codex CLI の Linux 版は録音の実装が見当たらなかった）
-- 仕組みとしてはアプリに依存しないので、他のツールでも試してもらえると嬉しい
-- bellmux と同じく「既存の環境を変えずに足す」小さな道具の 1 つとして
+- 目標通りにリモート開発環境での Claude Code 音声認識に、必要なタイミングで手元のマイクを有効化して音声認識できました！
+- 仕組みとしては特定のアプリに依存しないので、他のツールでも試してみたいです
+- 自作 CLI の bellmux と同じく ssh 越しの環境でも使える小さな道具の 1 つとして、まずまずの構成にできたと思います
+- 同じような思想で、ssh 越しの Claude Code 使用で kitty プロトコルでの画像表示ができるターミナル向けに、inline-images も開発しています
 
-<!--
-入れない候補（長くなるので本文には書かない。必要なら details か README へ誘導）
-- 接続先のパッケージ一覧、PulseAudio と PipeWire の違い（遅延 1〜2 秒 vs 0.15 秒）
-- --mux による認証 1 回化
-- 実測値（START から最初の音声まで約 110 ms）
-- Claude Code の録音経路の解析（cpal → arecord → rec）
--->
+@[card](https://github.com/Daiius/bellmux#readme)
+
+@[card](https://github.com/Daiius/claude-inline-images#readme)
+
+
+## 先行例との比較
+
+### 先行例
+
+- [omcnoe/claude-voice-tunnel](https://github.com/omcnoe/claude-voice-tunnel): 独自 TCP を `ssh -L` で転送。接続先は PipeWire の null sink
+- [MatteoSid/Claude-SSH-Voice-Tunnel](https://github.com/MatteoSid/Claude-SSH-Voice-Tunnel)（PyPI の `claude-ssh-voice`）: `ssh -R` で転送。接続先に偽の `arecord` / `rec` を置く
+- [slevin-7/mic-serve](https://github.com/slevin-7/mic-serve): `ssh` + `nc` で Mac につなぐ。接続先に `arecord` のスタブを置く
+- [eight8 さんの記事](https://zenn.dev/eight8/articles/0714b324a05726): `ncat --ssl` で常時送信。接続先は PulseAudio の null-sink
+- [claude-fleet PR #447](https://github.com/martin-janci/claude-fleet/pull/447): デスクトップアプリから websocket で中継。接続先に `arecord` のスタブ
+- [rayfish/manymux #19](https://github.com/rayfish/manymux/issues/19): SSH の通り道でマイクを転送したいという要望（実装はまだ）
+
