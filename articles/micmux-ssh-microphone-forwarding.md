@@ -3,8 +3,8 @@ title: "ssh 先の Claude Code に手元のマイクで音声入力する話"
 emoji: "🎙️"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ssh", "claudecode", "voice", "音声認識", "rust"]
-published: false
-published_at: 2026-12-01 7:30
+published: true
+published_at: 2026-12-01 07:30
 ---
 
 ## この記事が刺さりそうな方
@@ -729,7 +729,7 @@ Claude Code 標準の音声認識はコーディング向けに語彙が調整�
 - 目標通りにリモート開発環境の Claude Code に、必要なタイミングのみ手元のマイクを有効化して音声入力できました！
 - 仕組みとしては特定のアプリに依存しないので、他のツールでも試してみたいです
 - 自作 CLI の bellmux と同じく ssh 越しの環境でも使える小さな道具の 1 つとして、まずまずの構成にできたと思います
-- 同じような思想で、ssh 越しの Claude Code 使用で kitty プロトコルでの画像表示する、claude-inline-images も開発しています
+- 同じような思想で、ssh 越しの Claude Code 使用で kitty プロトコルで画像表示する、claude-inline-images も開発しています
 
 @[card](https://github.com/Daiius/bellmux#readme)
 
