@@ -1,78 +1,118 @@
 ---
 title: "TanStack Oracles を Web アプリで試してみた話"
-emoji: "🔮"
+emoji: "🏛️"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["typescript", "testing", "tanstack", "fastcheck", "react"]
 published: false
 ---
 
+## TanStack Oracles って何？
+@[card](https://tanstack.com/oracles/latest)
+
+「こう振る舞うべき」という約束（law）を決め、それを元に正しい答えを計算する小さなプログラム（model）を作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
+
+Law は、たとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
+
+検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。
+
+検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
+
+Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
+
+> 引用の原文はすべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からで、日本語は私の要約です。
+
 ## TanStack Oracles、どこにどう使えるの？
 
-TanStack Oracles は、「こう振る舞うべき」という約束（law）を決め、それを検査対象のコードが守っているかを確かめるテストの道具です。
+Law、Model といった概念を押さえても、**「じゃあ例えばフロントエンド開発ではどこに使えるの？」と言われるとピンと来づらい印象です。**
 
-確かめ方は、law から答えを計算する素朴な実装（model）と検査対象のコードに同じ入力を大量に与えて、結果を比べる、というものです[^compare]。
+そこで公式ドキュメントやスキルの記述を確認しつつ、実際に個人開発で色々溜め込んでいた題材に適用してみて、どんな対象に向いていると感じたかを書いてみます。
 
-さらに、検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組みも備えています[^faults]。いわば、テストのテストです。
+:::message
+**とりあえず導入してから coding agent に任せる手段もあります**
 
-law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。私も law は自分で書き、model はエージェントに任せました。
+公式が案内している始め方は、よく知っているプロジェクトで coding agent を開き、スキルを読ませるプロンプトを 1 つ貼る、というものです[^try]。パッケージの導入もスキルが行います。
 
-どんな対象に向いているかを、使ってみた感想として 3 つ挙げます。公式の文書に同じ趣旨の記述があるものには、原文を脚注で付けます。
+> この記事の存在意義が半分無くなりそうですが、具体例の紹介も兼ねて引き続き書いてみます...
+:::
 
-原文はすべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からで、日本語は私の要約です。
+## 公式ドキュメント・スキルの記述
 
-### 0. （前提）単体テストしやすい
+エージェントが検査の対象を選ぶときの手順を見てみます（`oracles-explore` というスキルの文書の「2. Look around」の節[^look-around]）。書かれているのは、作業の種類ではなく、対象のコードや振る舞いの性質です。
+
+基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
+
+向いている対象の特徴がいくつか挙げられています。対象の形についてのものは、次の 3 つです[^shape]。
+
+- 往復（パースとシリアライズ、エンコードとデコード、コピーと比較）
+- キャッシュやキューなど、何度も呼び出すうちに変わっていく状態
+- 順序、タイミング、正規化の規則
+
+残りは、不具合が起きたときの影響が大きい所を優先する、という趣旨のものなので省きます[^impact]。
+
+この記事の後半では、こうした形の対象に実際に当ててみた例を書きます。
+
+- **何度も呼び出すうちに変わっていく状態**
+  - 将棋の盤編集・棋譜再生を兼ねた画面で、指した手順を進めたり戻したりする部分（2 つ目の題材）
+- **順序、タイミング、正規化の規則**
+  - 端末とサーバの記録の同期と、保存した履歴の読み直し（1 つ目の題材）
+
+対象の性質とは別に、効く作業も 1 つ書かれています。Oracle があれば、約束の裏にある仕組み（より速いアルゴリズム、別のデータ構造など）を、約束が保たれているかを確かめながら差し替えられます[^replace]。
+
+## 実際に適応し易いと感じた箇所
+
+ここから先の 3 つは、この一覧を写したものではなく、個人開発の Web アプリに当ててみて感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
+
+### （前提）単体テストしやすい箇所
 
 ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードには当てやすかったです。
 
 これは公式の文書にある条件ではありません。公式が書いているのは、Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
 
-### 1. law は短く言えるのに、law の外の要求でコードが複雑になっている
+### 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
 
-公式の文書は、対象を選ぶ基準として「答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える」ことを挙げています[^criterion]。
+公式の基準にあった「何が正しい答えかは簡単に言える」の、簡単に言えるものが law です。Law は、本番のコードを読まなくても結果を予想できるように書いた、約束の文です[^law]。
 
-ここで「簡単に言える」ものが law です。law は、本番のコードを読まなくても結果を予想できるように書いた、約束の文です[^law]。
+Model は law から作ります。Law の 1 文が、model の規則 1 つに対応します[^rule]。Law を短い文で言えれば、model も単純になります。
 
-model は law から作ります。law の 1 文が、model の規則 1 つに対応します[^rule]。law を短い文で言えれば、model も単純になります。
-
-経験的に向いていそうと思ったのは、law には現れない要求（速さ、保存先、フレームワークとの接続など）に応えるために、コードが複雑になっているものです。model はそうした要求を無視できるので、単純に書けます。
+経験的に向いていそうと思ったのは、law には現れない要求（速さ、保存先、フレームワークとの接続など）に応えるために、コードが複雑になっているものです。Model はそうした要求を無視できるので、単純に書けます。
 
 複雑さの元によって、次のような形に分かれます。
 
-#### 速く求めるための工夫（公式の例）
+#### パフォーマンスのため工夫をしている（公式の例）
 
 公式の文書が挙げている例です。優先度の高い未完了のタスクを 10 件、常に最新に保つ機能に対して、model はタスクを素の `Map` に持ち、絞り込み、並べ替えて、先頭の 10 件を取るだけです[^map]。
 
-本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
+本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。Model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
 
-#### 環境の作法に合わせている
+#### フレームワークやデータ保存先の作法に合わせている
 実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際の考慮漏れやバグが発見できました。
 
-model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
+Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
 
-#### ほかの状態と一緒に動いている
+#### 1 つの画面に複数機能の状態が同居している
 
 1 つの振る舞いが、別の状態と絡みながら実装されているものです。2 つ目の題材の将棋の盤では、指した手順が、駒の選択や読み筋の再生と一緒に動いていました。
 
-model は、その振る舞いに関わる状態だけを持てば済みます。どこで分けたかは「2 つ目の題材」の章に書きます。
+Model は、その振る舞いに関わる状態だけを持てば済みます。どこで分けたかは「2 つ目の題材」の章に書きます。
 
-公式の文書にも、これに当たる注意があります。model は本番と同じくらい信頼しにくいものになりうるので、2 つ目の実装になるまで状態を足し続けてはいけない、という内容です[^second-impl]。
+公式の文書にも、これに当たる注意があります。Model は本番と同じくらい信頼しにくいものになりうるので、2 つ目の実装になるまで状態を足し続けてはいけない、という内容です[^second-impl]。
 
 対処として挙げられているのは、law ごとに model を分けることです。1 つの law に、それを予想するのに要る最小の状態だけを持たせます[^node]。
 
 ただし、小さければ正しいとは書いていません。小さい model は点検しやすいだけです[^small]。
 
-### 2. 取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない
+### 取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない箇所
 
 公式の文書は、例を書くテストが見逃す不具合を見つけられる理由として、誰も書き出さなかった組み合わせを生成器が試すことを挙げています[^combos]。
 
-向いている対象の例にも、呼び出しの列で変わっていく状態が入っています[^sequence]。
+先に挙げた公式の特徴では、「何度も呼び出すうちに変わっていく状態」が近い項目です[^sequence]。
 
 経験的には、「この場合はどうなる？」が多すぎるものがこれに当たります。一つひとつの場合の答えは簡単に言えるのに、場合の数が多くて、人が全部を思い浮かべきれないものです。
 
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
-- model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
+- Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
-### それぞれに、Oracles のどの仕組みが効いているか
+#### それぞれに、Oracles のどの仕組みが効いているか
 
 公式の文書は、Oracles を 4 つのテスト手法の組み合わせだと説明しています[^combine]。上に挙げた条件が、そのうちのどれに支えられているかを整理します。手法と仕組みの対応づけは、公式の説明をもとにした私の理解です。
 
@@ -80,18 +120,36 @@ model は、その振る舞いに関わる状態だけを持てば済みます�
 |---|---|---|
 | law を文にする | （手法ではなく、人の作業） | 1. law を短く言える |
 | model が答えを出し、本番と比べる | モデルベーステスト | 1. law の外の要求でコードが複雑 |
-| 入力や操作の列を大量に生成する | 性質テスト、ファジング | 2. パターンが多い |
+| 入力や、一連の操作を大量に生成する | 性質テスト、ファジング | 2. パターンが多い |
 | 本番をわざと壊し、検査が気づくか確かめる（gap check） | ミューテーションテスト | （条件ではなく、検査そのものの点検） |
 
-**1 を支えているのは、model との比較です。** 性質テストでは、入力は生成されますが、確かめる規則は人が 1 つずつ書きます[^property]。Oracles では、どの入力に対しても model が答えを出します。model は law の外の要求を無視して素朴に計算するので、複雑な本番と突き合わせる意味があります。
+**1 を支えているのは、model との比較です。** 性質テストでは、入力は生成されますが、確かめる規則は人が 1 つずつ書きます[^property]。Oracles では、どの入力に対しても model が答えを出します。Model は law の外の要求を無視して素朴に計算するので、複雑な本番と突き合わせる意味があります。
 
 **2 を支えているのは、入力の生成です。** 生成には fast-check が使われています（`@tanstack/oracles` は fast-check を peer dependency として要求します）。ファジングとの違いとして、公式の文書は、クラッシュを待つだけでなく、すべての結果を約束と比べることを挙げています[^fuzzer]。生成された入力の一つひとつに model が答えを出せるので、人が書き出さなかった場合まで判定できます。1 と 2 は、ここでつながっています。
 
-**gap check は、どちらの条件にも対応しません。** 向いている対象を選ぶ話ではなく、書いた検査が足りているかを確かめる仕組みです。公式の文書は、gap check が示すものを、まだどの law も判定していない本番の振る舞いだとしています[^gap]。パターンが多い対象ほど「この検査は、すべての場合を見ているのか」が気になります。それに答えるのが gap check です。
+**Gap check は、どちらの条件にも対応しません。** 向いている対象を選ぶ話ではなく、書いた検査が足りているかを確かめる仕組みです。公式の文書は、gap check が示すものを、まだどの law も判定していない本番の振る舞いだとしています[^gap]。パターンが多い対象ほど「この検査は、すべての場合を見ているのか」が気になります。それに答えるのが gap check です。
 
-**law を文にする作業は、検査を走らせる前に効きます。** 公式の文書は、oracle が見つけるものとして、不具合のほかに設計上の問いを挙げています。文書とコードとテストが食い違っている所や、誰も決めていなかった振る舞いです[^decide]。
+**Law を文にする作業は、検査を走らせる前に効きます。** 公式の文書は、oracle が見つけるものとして、不具合のほかに設計上の問いを挙げています。文書とコードとテストが食い違っている所や、誰も決めていなかった振る舞いです[^decide]。
 
 0（単体テストしやすい）は、どれか 1 つの手法ではなく、全体の前提です。本番のコードを検査から呼び出せなければ、model と比べることも、壊して確かめることもできません。
+
+#### 逆に、適用を避けた方がよさそうなもの
+
+公式の文書には、避ける対象も書かれています。私も、向いていないと感じた関数が 1 つありました。
+
+:::details 公式の記述と、向いていなかった例
+- **公式が挙げている、避ける対象**[^avoid]
+  - Law がコードの言い直しにしかならない、内部の補助関数
+  - どこにも書かれていない振る舞い（開発者がそこで決めたい場合を除く）
+- **どんな関数か**
+  - 乱数から見た目を作る関数です。seed を受け取り、決まった手順で乱数を引いて、絵のパラメータを組み立てます
+- **向いていなそうな理由**
+  - コードより短く言える「正しい答え」がありません。ある seed からどんな絵になるべきかは、手順そのものが決めています
+  - Law を書こうとすると「この手順で乱数を引いた結果になる」としか言えず、model が本番の写しになります
+  - 公式の基準にあった「何が正しい答えかは簡単に言える」の、ちょうど逆です
+- **公式の記述との違い**
+  - 公式の言う「内部の補助関数」ではありません。当てはまるのは、「law がコードの言い直しになる」の部分です
+:::
 
 [^compare]: "The oracle gives the same generated changes to the model and to the real code, and compares what a user would see after each one." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L27-L29)
 [^faults]: "Independent models judge the behavior, and deliberately introduced faults test whether the checks notice failures." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L9-L10)
@@ -110,6 +168,15 @@ model は、その振る舞いに関わる状態だけを持てば済みます�
 [^fuzzer]: "Like a fuzzer, an oracle generates many inputs. Unlike a fuzzer, it does not only wait for a crash: it compares every result with what the code promises." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L51-L53)
 [^gap]: "The gap check then shows what is left: production behavior that no law judges yet." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L46-L47)
 [^decide]: "They also find design questions: places where the docs, the code, and the tests disagree, or behavior that nobody decided." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L37-L40)
+[^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
+[^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
+[^avoid]: "Avoid an internal helper whose only law would restate its code. Avoid behavior that nothing documents, unless the developer wants to decide it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L278-L279)
+[^replace]: "With an oracle in place, an agent can replace the machinery behind a promise (a faster algorithm, less code, a different data structure) while the oracle checks that the promise still holds." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L42-L44)
+[^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
+[^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
+[^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
+[^suggest]: "Pick a part to investigate, or ask the agent to suggest one." — [docs/try-oracles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/try-oracles.md?plain=1#L12)
+[^spots]: "Present two or three spots, a short paragraph each: what the code seems to promise, where that is stated, why a bug there would matter, and why it would make a good oracle. Recommend one, and stop for their choice." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L285-L287)
 
 :::message
 **下書き: 章立て案**（本文を書く前の骨子です。決まったら消します）
