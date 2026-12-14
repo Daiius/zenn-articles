@@ -1,0 +1,76 @@
+<div class="slide">
+  <h2>Oracles の検査の流れ</h2>
+  <div class="flow">
+    <div class="card gen">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><defs><pattern id="g" x="6" y="2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3.5"/></pattern></defs><rect x="6" y="2" width="48" height="48" fill="url(#g)"/></svg>
+      <div><b>入力を大量に生成</b><small>生成器が自動で作る</small></div>
+    </div>
+    <div class="arr a1"></div>
+    <div class="arr a2"></div>
+    <div class="card box model">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
+      <div><b>Model</b><small>law から答えを計算<span class="pc">する<br>小さなプログラム</span></small></div>
+    </div>
+    <div class="card box impl">
+      <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
+      <div><b>検査対象のコード</b><small>実際の実装</small></div>
+    </div>
+    <div class="arr b1"></div>
+    <div class="arr b2"></div>
+    <div class="card cmp">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><rect x="4" y="16" width="18" height="20" rx="3"/><rect x="38" y="16" width="18" height="20" rx="3"/><path d="M26 23h8M26 29h8"/></svg>
+      <div><b>結果を比べる</b><small>食い違いを見つける</small></div>
+    </div>
+  </div>
+  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m13 5-3 5 4 3-3 6"/></svg><span><b>Gap check</b>検査対象をわざと壊し、比較が気づくかを確かめる</span></p>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .flow { display:grid; gap:8px 0; align-items:stretch;
+          grid-template-columns:150px 32px 1fr 32px 150px;
+          grid-template-areas:"gen a1 model b1 cmp" "gen a2 impl b2 cmp"; }
+  .gen { grid-area:gen; background:var(--a2bg); }
+  .model { grid-area:model; } .impl { grid-area:impl; }
+  .cmp { grid-area:cmp; background:var(--base); }
+  .a1 { grid-area:a1; } .a2 { grid-area:a2; } .b1 { grid-area:b1; } .b2 { grid-area:b2; }
+  .arr { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:18px; }
+  .arr::before { content:"→"; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column;
+          align-items:center; justify-content:center; gap:6px; text-align:center; }
+  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; }
+  .card svg { height:44px; flex:none; }
+  .box svg { height:40px; width:124px; }
+  .card b { display:block; font-size:14px; }
+  .card small { display:block; font-size:12px; color:var(--mute); }
+  .acc { fill:var(--a1); stroke:var(--a1); }
+  .in { stroke:var(--bg); }
+  .gen svg rect { stroke:none; }
+  .gen svg circle { fill:var(--a2); stroke:none; opacity:.6; }
+  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .base svg { flex:none; width:22px; height:22px; }
+  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .flow { gap:2px 6px; grid-template-columns:1fr 1fr;
+            grid-template-areas:"gen gen" "a1 a1" "model impl" "b1 b1" "cmp cmp"; }
+    .a2, .b2 { display:none; }
+    .arr::before { content:"↓"; }
+    .card { padding:8px; }
+    .gen, .cmp { flex-direction:row; gap:12px; text-align:left; }
+    .box { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
+    .card svg { height:36px; }
+    .box svg { height:36px; width:auto; max-width:100%; }
+    .pc { display:none; }
+    .slide .base { padding:6px 10px; }
+  }
+</style>

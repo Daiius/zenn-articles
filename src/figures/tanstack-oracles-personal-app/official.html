@@ -1,0 +1,64 @@
+<div class="slide">
+  <h2>公式が挙げる、向いている対象</h2>
+  <p class="base top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span><b>基準</b>壊れやすく、何が正しい答えかは簡単に言える振る舞い</span></p>
+  <div class="cards">
+    <section class="card">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="8" y="14" width="26" height="24" rx="5"/><rect class="hol" x="86" y="14" width="26" height="24" rx="5"/><path d="M42 20h34m-6-6 6 6-6 6M78 34H44m6-6-6 6 6 6"/></svg>
+      <b>往復</b>
+      <small>パースとシリアライズ、<br>エンコードとデコード</small>
+      <p class="tag none">この記事では扱わない</p>
+    </section>
+    <section class="card">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><path d="M4 26h12m-5-5 5 5-5 5M104 26h12m-5-5 5 5-5 5"/><rect class="acc" x="22" y="16" width="16" height="20" rx="3"/><rect class="acc" x="42" y="16" width="16" height="20" rx="3"/><rect class="acc" x="62" y="16" width="16" height="20" rx="3"/><rect class="hol" x="82" y="16" width="16" height="20" rx="3"/></svg>
+      <b>呼び出すたびに変わる状態</b>
+      <small>キャッシュ、キューなど</small>
+      <p class="tag">例: 将棋の盤の手順</p>
+    </section>
+    <section class="card">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><path class="bar" d="M10 12h30M10 26h12M10 40h21"/><path d="M50 26h18m-6-6 6 6-6 6"/><path class="bar on" d="M80 12h12M80 26h21M80 40h30"/></svg>
+      <b>順序・タイミング・正規化</b>
+      <small>の規則</small>
+      <p class="tag">例: 同期、履歴の読み直し</p>
+    </section>
+  </div>
+  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m-4-4 4 4-4 4M20 16H7m4-4-4 4 4 4"/></svg><span><b>効く作業</b>約束を確かめながら、裏の仕組みを差し替える</span></p>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1; --a:#0f766e; --abg:#e9f6f4; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530; --a:#5fd4c6; --abg:#102b29; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
+          align-items:center; gap:3px; text-align:center; background:var(--abg); }
+  .card svg { height:48px; margin-bottom:4px; }
+  .card b { font-size:14px; }
+  .card small { font-size:12px; color:var(--mute); flex:1; }
+  .slide .tag { margin-top:6px; padding:3px 10px; border-radius:14px; background:var(--bg); font-size:12px; font-weight:700; }
+  .slide .tag.none { background:none; color:var(--mute); font-weight:400; }
+  .acc { fill:var(--a); stroke:var(--a); }
+  .hol { stroke:var(--a); }
+  .bar { stroke:var(--mute); stroke-width:6; }
+  .bar.on { stroke:var(--a); }
+  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .slide .top { font-size:14px; font-weight:700; }
+  .base svg { flex:none; width:22px; height:22px; }
+  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .cards { grid-template-columns:1fr; gap:6px; }
+    .card { display:grid; grid-template-columns:84px 1fr; grid-template-areas:"art name" "art sub" "art tag"; text-align:left; justify-items:start;
+            padding:6px 10px; gap:0 10px; align-items:center; }
+    .card svg { grid-area:art; height:auto; width:84px; margin:0; }
+    .card b { grid-area:name; } .card small { grid-area:sub; } .card small br { display:none; }
+    .slide .tag { grid-area:tag; margin-top:2px; }
+    .slide .tag.none { padding-left:0; }
+    .slide .base { padding:6px 10px; }
+    .slide .top { font-size:13px; }
+  }
+</style>

@@ -17,6 +17,85 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
 
+```html-embed
+<div class="slide">
+  <h2>Oracles の検査の流れ</h2>
+  <div class="flow">
+    <div class="card gen">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><defs><pattern id="g" x="6" y="2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3.5"/></pattern></defs><rect x="6" y="2" width="48" height="48" fill="url(#g)"/></svg>
+      <div><b>入力を大量に生成</b><small>生成器が自動で作る</small></div>
+    </div>
+    <div class="arr a1"></div>
+    <div class="arr a2"></div>
+    <div class="card box model">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
+      <div><b>Model</b><small>law から答えを計算<span class="pc">する<br>小さなプログラム</span></small></div>
+    </div>
+    <div class="card box impl">
+      <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
+      <div><b>検査対象のコード</b><small>実際の実装</small></div>
+    </div>
+    <div class="arr b1"></div>
+    <div class="arr b2"></div>
+    <div class="card cmp">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><rect x="4" y="16" width="18" height="20" rx="3"/><rect x="38" y="16" width="18" height="20" rx="3"/><path d="M26 23h8M26 29h8"/></svg>
+      <div><b>結果を比べる</b><small>食い違いを見つける</small></div>
+    </div>
+  </div>
+  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m13 5-3 5 4 3-3 6"/></svg><span><b>Gap check</b>検査対象をわざと壊し、比較が気づくかを確かめる</span></p>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .flow { display:grid; gap:8px 0; align-items:stretch;
+          grid-template-columns:150px 32px 1fr 32px 150px;
+          grid-template-areas:"gen a1 model b1 cmp" "gen a2 impl b2 cmp"; }
+  .gen { grid-area:gen; background:var(--a2bg); }
+  .model { grid-area:model; } .impl { grid-area:impl; }
+  .cmp { grid-area:cmp; background:var(--base); }
+  .a1 { grid-area:a1; } .a2 { grid-area:a2; } .b1 { grid-area:b1; } .b2 { grid-area:b2; }
+  .arr { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:18px; }
+  .arr::before { content:"→"; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column;
+          align-items:center; justify-content:center; gap:6px; text-align:center; }
+  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; }
+  .card svg { height:44px; flex:none; }
+  .box svg { height:40px; width:124px; }
+  .card b { display:block; font-size:14px; }
+  .card small { display:block; font-size:12px; color:var(--mute); }
+  .acc { fill:var(--a1); stroke:var(--a1); }
+  .in { stroke:var(--bg); }
+  .gen svg rect { stroke:none; }
+  .gen svg circle { fill:var(--a2); stroke:none; opacity:.6; }
+  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .base svg { flex:none; width:22px; height:22px; }
+  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .flow { gap:2px 6px; grid-template-columns:1fr 1fr;
+            grid-template-areas:"gen gen" "a1 a1" "model impl" "b1 b1" "cmp cmp"; }
+    .a2, .b2 { display:none; }
+    .arr::before { content:"↓"; }
+    .card { padding:8px; }
+    .gen, .cmp { flex-direction:row; gap:12px; text-align:left; }
+    .box { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
+    .card svg { height:36px; }
+    .box svg { height:36px; width:auto; max-width:100%; }
+    .pc { display:none; }
+    .slide .base { padding:6px 10px; }
+  }
+</style>
+```
+
 Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
 
 > 引用の原文はすべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からで、日本語は私の要約です。
@@ -38,6 +117,73 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 ## 公式ドキュメント・スキルの記述
 
 エージェントが検査の対象を選ぶときの手順を見てみます（`oracles-explore` というスキルの文書の「2. Look around」の節[^look-around]）。書かれているのは、作業の種類ではなく、対象のコードや振る舞いの性質です。
+
+```html-embed
+<div class="slide">
+  <h2>公式が挙げる、向いている対象</h2>
+  <p class="base top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span><b>基準</b>壊れやすく、何が正しい答えかは簡単に言える振る舞い</span></p>
+  <div class="cards">
+    <section class="card">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="8" y="14" width="26" height="24" rx="5"/><rect class="hol" x="86" y="14" width="26" height="24" rx="5"/><path d="M42 20h34m-6-6 6 6-6 6M78 34H44m6-6-6 6 6 6"/></svg>
+      <b>往復</b>
+      <small>パースとシリアライズ、<br>エンコードとデコード</small>
+      <p class="tag none">この記事では扱わない</p>
+    </section>
+    <section class="card">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><path d="M4 26h12m-5-5 5 5-5 5M104 26h12m-5-5 5 5-5 5"/><rect class="acc" x="22" y="16" width="16" height="20" rx="3"/><rect class="acc" x="42" y="16" width="16" height="20" rx="3"/><rect class="acc" x="62" y="16" width="16" height="20" rx="3"/><rect class="hol" x="82" y="16" width="16" height="20" rx="3"/></svg>
+      <b>呼び出すたびに変わる状態</b>
+      <small>キャッシュ、キューなど</small>
+      <p class="tag">例: 将棋の盤の手順</p>
+    </section>
+    <section class="card">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><path class="bar" d="M10 12h30M10 26h12M10 40h21"/><path d="M50 26h18m-6-6 6 6-6 6"/><path class="bar on" d="M80 12h12M80 26h21M80 40h30"/></svg>
+      <b>順序・タイミング・正規化</b>
+      <small>の規則</small>
+      <p class="tag">例: 同期、履歴の読み直し</p>
+    </section>
+  </div>
+  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m-4-4 4 4-4 4M20 16H7m4-4-4 4 4 4"/></svg><span><b>効く作業</b>約束を確かめながら、裏の仕組みを差し替える</span></p>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1; --a:#0f766e; --abg:#e9f6f4; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530; --a:#5fd4c6; --abg:#102b29; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
+          align-items:center; gap:3px; text-align:center; background:var(--abg); }
+  .card svg { height:48px; margin-bottom:4px; }
+  .card b { font-size:14px; }
+  .card small { font-size:12px; color:var(--mute); flex:1; }
+  .slide .tag { margin-top:6px; padding:3px 10px; border-radius:14px; background:var(--bg); font-size:12px; font-weight:700; }
+  .slide .tag.none { background:none; color:var(--mute); font-weight:400; }
+  .acc { fill:var(--a); stroke:var(--a); }
+  .hol { stroke:var(--a); }
+  .bar { stroke:var(--mute); stroke-width:6; }
+  .bar.on { stroke:var(--a); }
+  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .slide .top { font-size:14px; font-weight:700; }
+  .base svg { flex:none; width:22px; height:22px; }
+  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .cards { grid-template-columns:1fr; gap:6px; }
+    .card { display:grid; grid-template-columns:84px 1fr; grid-template-areas:"art name" "art sub" "art tag"; text-align:left; justify-items:start;
+            padding:6px 10px; gap:0 10px; align-items:center; }
+    .card svg { grid-area:art; height:auto; width:84px; margin:0; }
+    .card b { grid-area:name; } .card small { grid-area:sub; } .card small br { display:none; }
+    .slide .tag { grid-area:tag; margin-top:2px; }
+    .slide .tag.none { padding-left:0; }
+    .slide .base { padding:6px 10px; }
+    .slide .top { font-size:13px; }
+  }
+</style>
+```
 
 基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
 
@@ -61,6 +207,107 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 ## 実際に適応し易いと感じた箇所
 
 ここから先の 3 つは、この一覧を写したものではなく、個人開発の Web アプリに当ててみて感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
+
+```html-embed
+<div class="slide">
+  <h2>Oracles を当てやすかった箇所</h2>
+  <div class="cols">
+    <section class="panel p1">
+      <h3><span class="no">1</span>様々な要求のため、コードが複雑</h3>
+      <div class="art gap">
+        <div class="side">
+          <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
+          <span>正しい答えは<br>短く言える</span>
+        </div>
+        <div class="vs">⇔</div>
+        <div class="side">
+          <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
+          <span>実装は<br>込み入っている</span>
+        </div>
+      </div>
+      <p class="lead">複雑になる理由</p>
+      <ul class="causes">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div><b>パフォーマンスの工夫</b><small>上位 10 件のタスク（公式の例）</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><div><b>フレームワークや保存先の作法</b><small>保存した履歴の読み直し</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><div><b>複数機能の状態が同居</b><small>将棋の盤で手順を進める・戻す</small></div></li>
+      </ul>
+    </section>
+    <section class="panel p2">
+      <h3><span class="no">2</span>パターンが多く、網羅しきれない</h3>
+      <div class="art gap">
+        <div class="side">
+          <svg viewBox="0 -4 60 52" aria-hidden="true"><circle class="mine" cx="10.7" cy="5.5" r="4.5"/><circle class="mine" cx="40.7" cy="16.5" r="4.5"/><circle class="mine" cx="23.6" cy="27.5" r="4.5"/><circle class="mine" cx="53.6" cy="38.5" r="4.5"/></svg>
+          <span>人が書く<br>テストケース</span>
+        </div>
+        <div class="vs">⇔</div>
+        <div class="side">
+          <svg viewBox="0 -4 154 52" aria-hidden="true"><defs><pattern id="d" width="11" height="11" patternUnits="userSpaceOnUse"><circle class="rest" cx="5.5" cy="5.5" r="3.5"/></pattern></defs><rect width="154" height="44" fill="url(#d)" stroke="none"/><circle class="mine on" cx="27.5" cy="5.5" r="4"/><circle class="mine on" cx="104.5" cy="16.5" r="4"/><circle class="mine on" cx="60.5" cy="27.5" r="4"/><circle class="mine on" cx="137.5" cy="38.5" r="4"/></svg>
+          <span>生成器が試す<br>組み合わせ</span>
+        </div>
+      </div>
+      <p class="lead">例: 端末とサーバの記録の同期</p>
+      <ul class="causes one">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="13" rx="1.5"/><rect x="13" y="7" width="8" height="13" rx="1.5"/></svg><div><b>別の端末やタブ</b><small>異なるデータを先に同期していたら？</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><div><b>同じ名前の記録</b><small>端末とサーバの両方にあったら？</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>日時の欠け</b><small>日時が分からなかったら？</small></div></li>
+      </ul>
+    </section>
+  </div>
+  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span><b>前提</b>単体テストしやすい構成になっている</span></p>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide ul { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .panel { border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; border:1px solid var(--line); }
+  .p1 { --a:var(--a1); background:var(--a1bg); }
+  .p2 { --a:var(--a2); background:var(--a2bg); }
+  h3 { font-size:15px; display:flex; gap:8px; align-items:flex-start; }
+  .no { flex:none; width:22px; height:22px; border-radius:50%; background:var(--a); color:var(--bg);
+        font-size:13px; text-align:center; line-height:22px; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .art { background:var(--bg); border-radius:8px; padding:8px; }
+  .gap { display:flex; align-items:center; justify-content:center; gap:8px; }
+  .side { display:flex; flex-direction:column; align-items:center; font-size:12px; text-align:center; color:var(--mute); }
+  .side svg { height:44px; }
+  .side .acc { fill:var(--a); stroke:var(--a); }
+  .side .in { stroke:var(--bg); }
+  .vs { color:var(--mute); font-size:16px; }
+  .side .rest { fill:var(--a); stroke:none; opacity:.6; }
+  .side .mine { fill:var(--text); stroke:none; }
+  .side .on { stroke:var(--bg); stroke-width:1.5; }
+  .lead { font-size:12px; color:var(--mute); }
+  .causes { list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .causes li { display:flex; align-items:center; gap:8px; min-height:36px; }
+  .causes svg { flex:none; width:22px; height:22px; stroke:var(--a); }
+  .causes b { display:block; font-size:13px; }
+  .causes small { display:block; font-size:12px; color:var(--mute); }
+  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .base svg { flex:none; width:22px; height:22px; }
+  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .cols { grid-template-columns:1fr; gap:6px; }
+    .panel { padding:8px; gap:5px; }
+    h3 { font-size:14px; }
+    .art { padding:4px; }
+    .side svg { height:28px; }
+    .side br { display:none; }
+    .causes li { min-height:0; }
+    .causes { gap:3px; }
+    .causes small { display:none; }
+    .slide .base { padding:6px 10px; }
+  }
+</style>
+```
 
 ### （前提）単体テストしやすい箇所
 
@@ -115,6 +362,84 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 #### それぞれに、Oracles のどの仕組みが効いているか
 
 公式の文書は、Oracles を 4 つのテスト手法の組み合わせだと説明しています[^combine]。上に挙げた条件が、そのうちのどれに支えられているかを整理します。手法と仕組みの対応づけは、公式の説明をもとにした私の理解です。
+
+```html-embed
+<div class="slide">
+  <h2>どの仕組みが、どの箇所に効くか</h2>
+  <div class="cards">
+    <section class="card c1">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="paper" x="22" y="6" width="76" height="40" rx="6"/><path class="accl" d="M34 20h52"/><path class="dim" d="M34 32h30"/></svg>
+      <b>Law を文にする</b>
+      <small>人の作業</small>
+      <p class="tag"><span class="no">1</span>コードが複雑</p>
+    </section>
+    <section class="card c1">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="4" y="17" width="24" height="18" rx="4"/><path d="M36 23h8M36 29h8"/><rect class="acc" x="52" y="8" width="64" height="36" rx="6"/><g class="in"><rect x="58" y="20" width="12" height="12" rx="2"/><path d="m78 26 6-6 6 6-6 6z"/><rect x="98" y="20" width="12" height="12" rx="2"/><path d="M70 26h8M90 26h8M64 20v-6h40v6"/></g></svg>
+      <b>Model と比べる</b>
+      <small>モデルベーステスト</small>
+      <p class="tag"><span class="no">1</span>コードが複雑</p>
+    </section>
+    <section class="card c2">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><defs><pattern id="m" x="6" y="4" width="12" height="11" patternUnits="userSpaceOnUse"><circle cx="6" cy="5.5" r="3.5"/></pattern></defs><rect class="dots" x="6" y="4" width="108" height="44" fill="url(#m)"/></svg>
+      <b>入力を大量に生成</b>
+      <small>性質テスト、ファジング</small>
+      <p class="tag"><span class="no">2</span>パターンが多い</p>
+    </section>
+    <section class="card c0">
+      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="14" y="8" width="92" height="36" rx="6"/><g class="in"><rect x="22" y="20" width="12" height="12" rx="2"/><rect x="86" y="20" width="12" height="12" rx="2"/><path d="M34 26h14M72 26h14"/></g><path class="crack" d="m64 4-9 16 11 8-9 20"/></svg>
+      <b>Gap check</b>
+      <small>ミューテーションテスト</small>
+      <p class="tag">検査そのものの点検</p>
+    </section>
+  </div>
+  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span><b>前提</b>単体テストしやすい（検査からコードを呼び出せる）</span></p>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
+          align-items:center; gap:3px; text-align:center; }
+  .c1 { --a:var(--a1); background:var(--a1bg); }
+  .c2 { --a:var(--a2); background:var(--a2bg); }
+  .c0 { --a:var(--a1); background:var(--base); }
+  .card svg { height:48px; margin-bottom:4px; }
+  .card b { font-size:14px; }
+  .card small { font-size:12px; color:var(--mute); }
+  .slide .tag { margin-top:6px; padding:3px 10px 3px 4px; border-radius:14px; background:var(--bg); font-size:12px; font-weight:700;
+         display:flex; align-items:center; gap:6px; }
+  .c0 .tag { padding-left:10px; }
+  .no { width:18px; height:18px; border-radius:50%; background:var(--a); color:var(--bg); font-size:12px; line-height:18px; }
+  .acc { fill:var(--a1); stroke:var(--a1); }
+  .in { stroke:var(--bg); }
+  .paper { fill:var(--bg); stroke:var(--line); }
+  .accl { stroke:var(--a1); stroke-width:5; }
+  .dim { stroke:var(--line); stroke-width:5; }
+  .dots { stroke:none; }
+  .c2 circle { fill:var(--a2); stroke:none; opacity:.6; }
+  .crack { stroke:var(--text); stroke-width:3; }
+  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .base svg { flex:none; width:22px; height:22px; }
+  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .cards { grid-template-columns:1fr 1fr; gap:6px; }
+    .card { padding:8px 6px; gap:2px; }
+    .card svg { height:40px; margin-bottom:2px; }
+    .slide .tag { margin-top:4px; }
+    .slide .base { padding:6px 10px; }
+  }
+</style>
+```
 
 | Oracles の仕組み | 元になっている手法 | 関係する条件 |
 |---|---|---|
@@ -351,4 +676,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:368670ab0b7bf56e2e1d113fc1329b5b895baa7a29fffd3beef46a6af3e45524（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:ce1a89a210384bbc97fcc87e75b43ec911b4f4f5da54414fb437777389010e42（直接編集しない） -->
