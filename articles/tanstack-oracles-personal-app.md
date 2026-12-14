@@ -40,6 +40,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     <div class="judge j1"><p><i class="ok">✓</i>一致: 合格</p><p><i class="ng">✗</i>不一致: 反例を報告</p></div>
     <span class="chip c2">Model の答え</span>
   </div>
+  <div class="next"><i class="ok">✓</i><b>一致</b><span>検査対象のコードは、生成した入力の範囲で law を守っている</span><i class="ng">✗</i><b>不一致</b><span>コードか、検査の側（law・model・比較）のどれかが誤っている</span></div>
 </div>
 <style>
   html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
@@ -54,7 +55,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .flow { display:grid; gap:8px 0; align-items:stretch;
           grid-template-columns:150px 34px 1fr 34px 178px;
-          grid-template-areas:"gen a1 top b1 c1" "gen a2 model b2 c2"; }
+          grid-template-areas:"gen a1 model b1 c2" "gen a2 top b2 c1"; }
   .gen { grid-area:gen; background:var(--a2bg); }
   .impl, .mut { grid-area:top; } .model { grid-area:model; }
   .a1 { grid-area:a1; } .a2 { grid-area:a2; } .b1 { grid-area:b1; } .b2 { grid-area:b2; }
@@ -91,16 +92,20 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .judge b { align-self:center; margin-bottom:2px; padding:1px 10px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; }
   .judge i { font-style:normal; font-weight:700; margin-right:4px; }
   .ok { color:var(--ok); } .ng { color:var(--ng); }
+  .next { background:var(--base); border-radius:10px; padding:8px 12px; display:grid; grid-template-columns:auto auto 1fr; gap:4px 8px; font-size:13px; align-items:baseline; }
+  .next i { font-style:normal; font-weight:700; }
+  .next b { white-space:nowrap; }
   @media (max-width:640px) {
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
     .flow { gap:3px 6px; grid-template-columns:5fr 0.6fr 4.4fr;
-            grid-template-areas:"gen gen gen" "a1 a1 a1" "top model model" "c1 c2 c2" "j1 j1 j1"; }
+            grid-template-areas:"gen gen gen" "a1 a1 a1" "model top top" "c2 c1 c1"; }
     .res, .a2, .b1, .b2 { display:none; }
     .arr { justify-content:center; }
     .arr::before { content:"↓"; flex:none; height:auto; background:none; }
     .arr::after { display:none; }
     .card { padding:8px; }
+    .next { padding:6px 10px; gap:3px 6px; font-size:12px; }
     .gen { flex-direction:row; gap:12px; text-align:left; }
     .box { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
     .card svg { height:36px; }
@@ -109,8 +114,8 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     .chip { margin:0 14px; }
     .c1::before, .c2::before { content:"↓ "; color:var(--mute); font-weight:400; }
     .judge { grid-column:auto; grid-row:auto; background:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; padding:2px 0; }
-    .j1 { grid-area:j1; }
-    .g .flow { grid-template-areas:"gen gen gen" "a1 a1 a1" "top top model" "c1 c1 c2" "j1 j1 j1"; }
+    .j1 { display:none; }
+    .g .flow { grid-template-columns:4.4fr 0.6fr 5fr; }
     .judge b { margin:0; }
   }
 </style>
@@ -143,6 +148,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     <div class="judge j1"><p><i class="ok">✓</i>不一致: 気づけた</p><p><i class="ng">✗</i>一致: 見逃し（gap）</p></div>
     <span class="chip c2">Model の答え</span>
   </div>
+  <div class="next"><i class="ok">✓</i><b>不一致</b><span>検査は、その壊れ方に気づける</span><i class="ng">✗</i><b>一致</b><span>検査の穴（gap）。その振る舞いを、どの law も判定していない<em>→ 本物のコードが同じように壊れても、検査は通ってしまう</em></span><div class="why"><u>検査</u><span><s>入力が壊した箇所に届かない</s><s>壊れた結果を記録していない</s><s>違いを違反と見なさない</s></span><u>約束</u><span><s>その振る舞いが決まっていない</s></span><u>コード</u><span><s>不要なコード（壊しても何も変わらない）</s></span><u>道具</u><span><s>道具の不具合</s></span></div></div>
 </div>
 <style>
   html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
@@ -157,7 +163,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .flow { display:grid; gap:8px 0; align-items:stretch;
           grid-template-columns:150px 34px 1fr 34px 178px;
-          grid-template-areas:"gen a1 top b1 c1" "gen a2 model b2 c2"; }
+          grid-template-areas:"gen a1 model b1 c2" "gen a2 top b2 c1"; }
   .gen { grid-area:gen; background:var(--a2bg); }
   .impl, .mut { grid-area:top; } .model { grid-area:model; }
   .a1 { grid-area:a1; } .a2 { grid-area:a2; } .b1 { grid-area:b1; } .b2 { grid-area:b2; }
@@ -194,16 +200,28 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .judge b { align-self:center; margin-bottom:2px; padding:1px 10px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; }
   .judge i { font-style:normal; font-weight:700; margin-right:4px; }
   .ok { color:var(--ok); } .ng { color:var(--ng); }
+  .next { background:var(--base); border-radius:10px; padding:8px 12px; display:grid; grid-template-columns:auto auto 1fr; gap:4px 8px; font-size:13px; align-items:baseline; }
+  .next i { font-style:normal; font-weight:700; }
+  .next b { white-space:nowrap; }
+  .next em { display:block; font-style:normal; font-weight:700; }
+  .why { grid-column:3; display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:baseline; font-size:12px; }
+  .why u { text-decoration:none; text-align:center; padding:0 8px; border-radius:10px; background:var(--mute); color:var(--bg); font-weight:700; white-space:nowrap; }
+  .why span { display:flex; flex-wrap:wrap; gap:3px 6px; }
+  .why s { text-decoration:none; padding:0 8px; border-radius:10px; background:var(--bg); border:1px solid var(--line); }
   @media (max-width:640px) {
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
     .flow { gap:3px 6px; grid-template-columns:5fr 0.6fr 4.4fr;
-            grid-template-areas:"gen gen gen" "a1 a1 a1" "top model model" "c1 c2 c2" "j1 j1 j1"; }
+            grid-template-areas:"gen gen gen" "a1 a1 a1" "model top top" "c2 c1 c1"; }
     .res, .a2, .b1, .b2 { display:none; }
     .arr { justify-content:center; }
     .arr::before { content:"↓"; flex:none; height:auto; background:none; }
     .arr::after { display:none; }
     .card { padding:8px; }
+    .next { padding:6px 10px; gap:3px 6px; font-size:12px; }
+    .why { grid-column:1 / -1; gap:3px 6px; }
+    .why u { padding:0 6px; }
+    .why s { padding:0 6px; }
     .gen { flex-direction:row; gap:12px; text-align:left; }
     .box { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
     .card svg { height:36px; }
@@ -212,8 +230,8 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     .chip { margin:0 14px; }
     .c1::before, .c2::before { content:"↓ "; color:var(--mute); font-weight:400; }
     .judge { grid-column:auto; grid-row:auto; background:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; padding:2px 0; }
-    .j1 { grid-area:j1; }
-    .g .flow { grid-template-areas:"gen gen gen" "a1 a1 a1" "top top model" "c1 c1 c2" "j1 j1 j1"; }
+    .j1 { display:none; }
+    .g .flow { grid-template-columns:4.4fr 0.6fr 5fr; }
     .judge b { margin:0; }
   }
 </style>
@@ -799,4 +817,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:7be0a9071af9314d25a81f8507482fe2d08948ee19309bc44e0de6d840a595b6（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:e168867de647dc6bfa7082f91e8adcf6c33f501b84fcd02e449450691ff1007b（直接編集しない） -->
