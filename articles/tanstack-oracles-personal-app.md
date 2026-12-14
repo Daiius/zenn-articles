@@ -350,3 +350,5 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - 不具合を直すだけで終わらせず、「同じ種類をどう防ぐか」から始めると、約束が決まっていない所が見つかる
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
+
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:368670ab0b7bf56e2e1d113fc1329b5b895baa7a29fffd3beef46a6af3e45524（直接編集しない） -->

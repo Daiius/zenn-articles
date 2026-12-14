@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "preview:local": "open http://localhost:8000 & zenn preview",
-    "preview": "zenn preview --port 8601"
+    "preview": "zenn preview --port 8601",
+    "figures": "node scripts/embed-figures.mjs",
+    "figures:watch": "node scripts/embed-figures.mjs --watch"
   },
   "keywords": [],
   "author": "Daiji Yamashita",
