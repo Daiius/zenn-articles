@@ -1,0 +1,246 @@
+---
+title: "TanStack Oracles を Web アプリで試してみた話"
+emoji: "🔮"
+type: "tech" # tech: 技術記事 / idea: アイデア
+topics: ["typescript", "testing", "tanstack", "fastcheck", "react"]
+published: false
+---
+
+## TanStack Oracles、どこにどう使えるの？
+
+TanStack Oracles は、「こう振る舞うべき」という約束（law）を決め、それを検査対象のコードが守っているかを確かめるテストの道具です。
+
+確かめ方は、law から答えを計算する素朴な実装（model）と検査対象のコードに同じ入力を大量に与えて、結果を比べる、というものです[^compare]。
+
+さらに、検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組みも備えています[^faults]。いわば、テストのテストです。
+
+law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。私も law は自分で書き、model はエージェントに任せました。
+
+どんな対象に向いているかを、使ってみた感想として 3 つ挙げます。公式の文書に同じ趣旨の記述があるものには、原文を脚注で付けます。
+
+原文はすべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からで、日本語は私の要約です。
+
+### 0. （前提）単体テストしやすい
+
+ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードには当てやすかったです。
+
+これは公式の文書にある条件ではありません。公式が書いているのは、Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
+
+### 1. law は短く言えるのに、law の外の要求でコードが複雑になっている
+
+公式の文書は、対象を選ぶ基準として「答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える」ことを挙げています[^criterion]。
+
+ここで「簡単に言える」ものが law です。law は、本番のコードを読まなくても結果を予想できるように書いた、約束の文です[^law]。
+
+model は law から作ります。law の 1 文が、model の規則 1 つに対応します[^rule]。law を短い文で言えれば、model も単純になります。
+
+経験的に向いていそうと思ったのは、law には現れない要求（速さ、保存先、フレームワークとの接続など）に応えるために、コードが複雑になっているものです。model はそうした要求を無視できるので、単純に書けます。
+
+- **環境の作法に合わせている**: 実装が、フレームワークや保存先の都合に沿って書かれているもの（例: React のフックの中で、localStorage と URL から状態を組み立てる履歴）。model は素のデータだけで書けます
+- **ほかの状態と一緒に動いている**: 1 つの振る舞いが、別の状態と絡みながら実装されているもの（例: 駒の選択や読み筋の再生と一緒に動く、将棋の盤の手順）。model はその振る舞いに関わる状態だけを持てば済みます
+
+公式の文書が挙げている例は、もう 1 つの典型で、速く求めるための工夫が複雑さの元になっているものです。優先度の高い未完了のタスクを 10 件保つ機能に対して、model はタスクを素の `Map` に持ち、絞り込み、並べ替えて、先頭の 10 件を取るだけです[^map]。
+
+model が大きくなりすぎることへの注意もあります。model は本番と同じくらい信頼しにくいものになりうるので、2 つ目の実装になるまで状態を足し続けてはいけない、という内容です[^second-impl]。
+
+対処として挙げられているのは、law ごとに model を分けることです。1 つの law に、それを予想するのに要る最小の状態だけを持たせます[^node]。
+
+ただし、小さければ正しいとは書いていません。小さい model は点検しやすいだけです[^small]。
+
+### 2. 取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない
+
+公式の文書は、例を書くテストが見逃す不具合を見つけられる理由として、誰も書き出さなかった組み合わせを生成器が試すことを挙げています[^combos]。
+
+向いている対象の例にも、呼び出しの列で変わっていく状態が入っています[^sequence]。
+
+経験的には、「この場合はどうなる？」が多すぎるものがこれに当たります。一つひとつの場合の答えは簡単に言えるのに、場合の数が多くて、人が全部を思い浮かべきれないものです。
+
+- 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
+- model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
+
+[^compare]: "The oracle gives the same generated changes to the model and to the real code, and compares what a user would see after each one." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L27-L29)
+[^faults]: "Independent models judge the behavior, and deliberately introduced faults test whether the checks notice failures." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L9-L10)
+[^roles]: "You decide the rules; the agent builds checks that explore generated inputs and sequences of operations." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L8-L9)
+[^combine]: "It combines property-based testing, model-based testing, fuzzing and mutation testing." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L7-L8)
+[^criterion]: "Look for behavior that is easy to break, and whose right answer is simpler to state than the code that produces it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L261-L262)
+[^law]: "law: A promised behavior, stated so that a reader could predict an observation without reading production." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L11)
+[^rule]: "Each model rule is one sentence of the law." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L9)
+[^map]: "For a live query that keeps the ten highest-priority open tasks up to date, the model keeps the tasks in a plain `Map`, filters, sorts, and takes ten." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L25-L27)
+[^second-impl]: "A model can become as hard to trust as production. Do not keep adding state until it is a second implementation." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L30-L31)
+[^node]: "A node owns one rule and the least state needed to predict it." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L35)
+[^small]: "A small model is easier to inspect. It is not correct because it is small." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L25-L26)
+[^combos]: "Oracles can find bugs that example tests miss, because the generator tries the combinations nobody wrote down." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L36-L37)
+[^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
+
+:::message
+**下書き: 章立て案**（本文を書く前の骨子です。決まったら消します）
+
+方針: TypeScript だけで TanStack Oracles を使った話。題材は個人開発の Web アプリだが、**アプリの名前は出さない**。
+Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`）で、最後にリンクする。
+
+1. はじめに: 小さなアプリの「端末が固まる」不具合から
+2. 不具合の中身: 4 つの条件が重なった無限ループ
+3. まず fast-check で: 規則をフックから純関数に出す
+4. TanStack Oracles を試す: law・model・gap check
+5. 見つかったもの 1: 届かないコード
+6. 見つかったもの 2: 同期で発見の半分近くが消えていた → 約束を決め直す
+7. gap check は 1 パッケージしか壊せない → 規則を 1 か所に寄せる
+8. 使ってみて困ったこと（0.0.1・preview）
+9. 性質テストと oracle の違い（使い分け）
+10. まとめ
+
+公開の前に決めること:
+- [ ] アプリをどこまで説明するか（「生成した〇〇を集めて、ログインすると端末間で同期する」程度に留めるか）。機能の固有名詞（コレクションの呼び名など）は出さない
+- [ ] 0.0.1 で困ったことは、Oracles 側に報告済みの内容と合わせるか（手元のフィードバックのメモは未送信）
+- [ ] 本番の動きを変えた（6 章）ことを、利用者への影響としてどう書くか
+- [ ] 2 つ目の題材（将棋の棋譜解析アプリ）のアプリ名・リポジトリを出すか（公開リポジトリなのでリンクできる）。この記事に入れるか、別記事に分けるか
+- [ ] 0.0.7 の振る舞い（所有を呼び出しから辿る・crashed）の説明が公式の文書と合っているか
+
+図の案:
+- 2 章: 4 つの条件が重なって `while (!result)` に落ちるまでの流れ（mermaid の flowchart）
+- 6 章: 2 台の端末とサーバの同期で、早い発見が消える順序（シーケンス図）
+- 7 章: 規則がクライアントとサーバに 2 つあった形 → 共有のパッケージに 1 つの形（前後の図）
+- 9 章: 性質テストと oracle の比較表
+:::
+
+## はじめに
+
+- 個人開発の小さな Web アプリ（ブラウザで遊ぶもの。ログインすると、集めた記録を端末間で同期する）
+- 「iOS の Chrome で、長く放置したタブから再ログインすると、読み込みが終わらず端末が熱くなる」という不具合から始まった
+- 直した後、「同じ種類の不具合をどう防ぐか」を考えて、fast-check → TanStack Oracles と進んだ。その途中で、**同期の約束そのものが決まっていなかった**ことに気づいた
+
+## 不具合の中身: 4 つの条件が重なった無限ループ
+
+- 本番のログ: ログインの callback の後に `GET /` が来たきり、API への呼び出しが無い → JS が最初の描画の中で固まっている
+- 重なった 4 つ
+  1. 長く放置したタブでは localStorage が消えていた（WebKit は操作の無いサイトのデータを消す。推定）
+  2. 復元したタブの URL に seed が残り、「履歴が無い端末でシェアの URL を開いた」扱い → 空の履歴が保存される
+  3. ログインの戻り先が seed の無い `/` → 表示する seed が `seeds[-1]`、つまり `undefined`
+  4. `undefined` から生成すると乱数が NaN になり、生成が毎回失敗 → `while (!result)` が終わらない
+- 直したこと: 空の履歴は「履歴が無い」と同じに扱う / 整数でない seed は `RangeError` で拒む（固まって発熱するより、例外で止まる方がよい）/ ログイン後は今の URL に戻す
+
+## まず fast-check で
+
+- 原因は「表示するものは必ず 1 つに決まる」という不変条件を守る場所が無かったこと。規則が React のフックの中にあると、React を動かさずには確かめられない
+- 遷移の規則（もどる・つぎ・読み直し）を `transition(state, event)` の純関数に出し、乱数はイベントに入れて外から渡す
+- 性質を 6 つ: 起動時の状態（localStorage の中身と URL を本物の初期化関数に通したもの）と操作の列を生成する
+- **教訓: 修正を戻しても、最初は通ってしまった**
+  - 空の履歴が生成されるのは数 %。「空の履歴 + URL に seed なし」を 100 回で引けなかった
+  - 生成器に境目の状態の重みを付けたら、5 回続けて落ちた
+  - 性質を足すときは、修正を戻して**何回か続けて**落ちることを確かめる
+
+## TanStack Oracles を試す
+
+- 性質テストで不安だったのは「その性質の根拠がコメント頼み」なこと
+- Oracles で書くと:
+  - law: 約束の文と、その根拠（設計文書の節・所有者の決定）
+  - model: 約束だけで書いた素朴な実装と比べる
+  - histories: 生成した履歴に加えて、名前を付けた履歴（constructed）と、届くべき状態（states）
+  - gap check（`oracle-gaps`）: 本番のコードを 1 か所ずつ壊し、どの law も気づかない改変を gap として報告
+
+<!-- TODO: 最小の oracleProperty の例を、同期の oracle から短く抜く（law の statement・authority が見える形で） -->
+
+## 見つかったもの 1: 届かないコード
+
+- 履歴の「つぎ」に、どの経路からも届かない `slice` が残っていた。gap check で、それを壊しても誰も気づかないことから分かった
+- 消した（振る舞いは同じ）
+
+## 見つかったもの 2: 同期で発見の半分近くが消えていた
+
+- 題材: 端末とサーバの記録の同期。同じ名前の記録が両方にあるとき、どちらを残すか
+- law を書こうとして、「どちらを残すべきか」が文書に無いと気づいた
+- probe（2 台・名前 6 個・同期の順をランダムに 10,000 回）: 両方にある名前 14,891 件のうち **6,962 件（47%）で、早い方の発見が残らない**
+- 所有者（自分）として決め直した
+  - 同じ名前が両方にあるときは「先に同期した方を残す」（今までどおりの動きを、約束として明記）
+  - 日時不明の記録は、どの日付の記録より古いとみなす（**本番の動きを変えた**）
+- 日時不明の law は、直す前のコードで落ちる（RED）ことを確かめてから直した
+- gap check: 154 改変、147 killed、0 gaps（7 件は law の範囲外の小さなガード関数）
+
+<!-- TODO: 「早い方が残る」を選ばなかった理由。端末の時計を信じるかどうか、の話を 1 段落 -->
+
+## gap check は 1 パッケージしか壊せない
+
+- 規則がクライアント（Vite の SPA）とサーバ（DB の層）に、同じものが別々に書かれていた
+- `oracle-gaps` は 1 つのパッケージの中しか壊せない（0.0.1 の仕様）。別パッケージのサーバ側の関数は、呼べるが壊せない
+  - `--source ../database/merge.ts` は「outside the package」で拒まれる
+  - リポジトリのルートを package にすると、pnpm がルートに vitest を置かないので見つからない
+- 規則を共有のパッケージに 1 つだけ置き、両方がそれを使う形にした → 共有のパッケージでも gap check（12 改変、12 killed）
+- テストのための構成変更だが、「同じ規則が 2 か所にある」こと自体が不具合の種だったので、結果としてよかった
+
+## 使ってみて困ったこと（0.0.1・preview）
+
+- 動く最小の oracle file の例が文書に無い（型定義を読むことになる）
+- 自分で書く改変（`--mutants`）のファイル形式が、スクリプトの冒頭コメントにしか無い
+- `owns` を定数にまとめて共有すると、gap check が「literal list でない」と拒む。lint では捕まらず、gap check を回すまで気づけない
+- 組み込みの bounded work（止まらない改変を止める law）が、動きの変わらない改変まで kill と数えることがあった。0 gaps の中に bounded work だけの kill が混ざっていた（別の記事の題材で、Rust に移して測り直したときに分かった）
+
+## 2 つ目の題材: 将棋の棋譜解析アプリの盤（0.0.1 → 0.0.7）
+
+<!-- 章立て案（2026-12-12）。上の同期の話の後に「もっと状態の多い UI に当てたら」として続ける。分量が多ければ別記事に分ける -->
+
+### どんな盤か
+- 棋譜を解析して見るアプリの盤。1 つの盤のロジック（検討セッション）を、3 つの画面が別々の作法で使う
+  - 棋譜の詳細: 自由に駒を動かせる検討盤（手順・戻す / 進める・読み筋の再生）
+  - 出題（次の一手・詰将棋）の解く前: 指せる手だけを受け付け、指したらサーバに判定を頼む
+  - 出題の解いた後: 検討盤に戻る
+- 状態が多い: 選択（盤の駒・持ち駒）、成 / 不成の選択待ち、読み筋の再生中、判定待ち、エンジンの準備待ち、2 段の「答えを見る」
+
+### 1 段目: 盤のロジック 1 ファイルに law 7 つ
+- law: 駒は失われない / 採点はルールどおりの手だけ / 手順は一本道 / 効かない操作は何も積まない / ルールのモード / 成り方 / 選択は 2 段
+- 履歴は「操作の文法」（手番側の n 番目の駒・選択の n 番目の行き先・玉のマス）で書き、resolve でマスに落とす → 生成した操作の多くが意味のある操作になる
+- 見つかったもの: 自由編集で玉の上に駒を動かせた（玉が消える）/ 手番でない側の駒を動かした「調整」が採点されていた → どちらも所有者が決めて直した（law の authority に決定として残る）
+- 届かない守りを gap check で見つけて消した
+
+### 2 段目: 画面ごとの棚卸しで、決まっていないことが見つかった
+- 画面ごとに盤の振る舞いを表にしたら、ボタンとキーで手送りの行き先が違う・解析の更新で検討が黙って捨てられる、などが出てきた
+- 4 つを決めて直した。1 つは実機で触って取り消した（◀ ▶ は本筋を送る。分岐の中はキーと読み筋のボタン）
+  - → oracle は「決めたことを守らせる」道具で、決めること自体は人がする。実機の感触は oracle では分からない
+- 手送りの振り分けを純関数に出して law 2 つ
+
+### 3 段目: 画面ごとの状態機械を「殻」と「持ち主」に分ける
+- 画面ごとに React のコンポーネントの中に散らばっていた状態遷移を、共通の盤の殻（手順・再生・手送り）と、画面ごとの持ち主（出題の流れ: 判定・記録・答えを見る）に分けた
+- 殻の oracle が、出題の画面で検討中扱いになって盤が作り直されないずれを見つけた
+- 出題の流れの oracle: 記録は 1 問 1 回 / 盤は判定に従う / 答えを見るは 2 段
+- gap check で「画面が出さない操作への守り」が届かないと分かり、守りを外して前提を JSDoc に書いた（届かないコードを消すか、前提として書くか）
+
+### 4 段目: 0.0.7 に上げたら、model の作り方の誤りが見えた
+- 公式の記事・チェックリストを読み直す: model は本番の機構を import しない（ORC-002）
+- 上の層の model が、下の層の本番（盤のロジック・殻）を「検査済みの部品」として呼んでいた。0.0.7 の gap check は所有を呼び出しから辿るので、下の層を壊すと上の層の model ごと落ち、「crashed」の gap として出た
+- 直し方
+  - 殻: 盤の規則を差し込む形（`BoardRules<S>`）にし、oracle にはテスト用のおもちゃの盤を渡す → 殻の組み立てだけを見る
+  - 出題の流れ: 履歴を「どの手を指すか」の粒度にして、盤のタップへの変換は driver に任せる。model は共有パッケージ（将棋の規則）だけで組める
+  - 画面がつなぐ規則の表（`STUDY_RULES`）は、盤のロジックの oracle の driver が使う形で検査する
+- 結果: crashed は 0、gap は盤のロジックの防御的な守り 4 つだけ（23 → 4）
+- 教訓: 「本番を部品として使う model」は、楽をしたくて選んでいた。書き直してみると、履歴の粒度を上げれば model は小さく済んだ
+
+<!-- TODO: 数字の表（ファイルごとの mutant / killed / gap。0.0.1 と 0.0.7） -->
+<!-- TODO: おもちゃの盤の BoardRules を短く抜く -->
+
+### どんな対象が向いていたか
+- 向いていた
+  - 状態が多く、操作の順番で結果が変わるもの（盤の選択・成りの選択待ち・再生・判定待ちの組み合わせ）。手で例を書くと組み合わせを取りこぼす
+  - 約束が「決め事」のもの（記録は 1 問 1 回・答えを見るは 2 段）。authority に設計文書の節や決定を書く場所がある
+  - 純関数（`step(state, event)`）に出せるもの。出せないなら、まず出す（それ自体が設計の改善になった）
+  - 期待値を別の素朴な形で書けるもの（手順を「確定した手 + 確定前の 1 手」で持つ、など）
+- 向いていなかった / 注意
+  - 見た目・実機の感触（◀ ▶ の行き先の好みは触るまで分からなかった）
+  - 規則そのものが複雑で、model が本番と同じ量になるもの（盤のロジックの model は 400 行ほど）。土台（共有パッケージの将棋の規則）を信頼する範囲を決めて、そこから上だけを書く
+  - 層を重ねるとき、上の model が下の本番を呼ぶと独立でなくなる → 差し込める形にするか、履歴の粒度を上げる
+
+## 性質テストと oracle の使い分け
+
+| | fast-check の性質テスト | TanStack Oracles |
+|---|---|---|
+| 約束の書き方 | テストのコード（根拠はコメント） | law の文 + 根拠（文書・決定） |
+| 正しさの基準 | 性質（不変条件） | 独立した model との比較 |
+| 必ず回す入力 | 自分で例を書く | constructed と、届くべき状態の宣言 |
+| 検査の死角 | 修正を戻して手で確かめる | gap check が自動で報告 |
+
+- 小さな純関数の不変条件なら性質テストで十分。約束が「決め事」（どちらを残すか）なら、根拠を書く場所がある oracle の方が向く
+- 向いていない: 入力が有限で出力が表として決まる処理（seed からの生成など）→ ゴールデンテスト
+
+## まとめ
+
+- 不具合を直すだけで終わらせず、「同じ種類をどう防ぐか」から始めると、約束が決まっていない所が見つかる
+- oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
+- 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
