@@ -42,13 +42,12 @@ model は law から作ります。law の 1 文が、model の規則 1 つに�
 
 公式の文書が挙げている例です。優先度の高い未完了のタスクを 10 件、常に最新に保つ機能に対して、model はタスクを素の `Map` に持ち、絞り込み、並べ替えて、先頭の 10 件を取るだけです[^map]。
 
-本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分です（ここは私の読みです）。model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
+本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
 
 #### 環境の作法に合わせている
+実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際の考慮漏れやバグが発見できました。
 
-実装が、フレームワークや保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で、localStorage と URL から状態（集めた記録の履歴）を組み立てていました。
-
-model は、フックも localStorage も URL も持たず、素のデータだけで書けます。そのためには、まず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
+model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
 
 #### ほかの状態と一緒に動いている
 
@@ -73,6 +72,27 @@ model は、その振る舞いに関わる状態だけを持てば済みます�
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
+### それぞれに、Oracles のどの仕組みが効いているか
+
+公式の文書は、Oracles を 4 つのテスト手法の組み合わせだと説明しています[^combine]。上に挙げた条件が、そのうちのどれに支えられているかを整理します。手法と仕組みの対応づけは、公式の説明をもとにした私の理解です。
+
+| Oracles の仕組み | 元になっている手法 | 関係する条件 |
+|---|---|---|
+| law を文にする | （手法ではなく、人の作業） | 1. law を短く言える |
+| model が答えを出し、本番と比べる | モデルベーステスト | 1. law の外の要求でコードが複雑 |
+| 入力や操作の列を大量に生成する | 性質テスト、ファジング | 2. パターンが多い |
+| 本番をわざと壊し、検査が気づくか確かめる（gap check） | ミューテーションテスト | （条件ではなく、検査そのものの点検） |
+
+**1 を支えているのは、model との比較です。** 性質テストでは、入力は生成されますが、確かめる規則は人が 1 つずつ書きます[^property]。Oracles では、どの入力に対しても model が答えを出します。model は law の外の要求を無視して素朴に計算するので、複雑な本番と突き合わせる意味があります。
+
+**2 を支えているのは、入力の生成です。** 生成には fast-check が使われています（`@tanstack/oracles` は fast-check を peer dependency として要求します）。ファジングとの違いとして、公式の文書は、クラッシュを待つだけでなく、すべての結果を約束と比べることを挙げています[^fuzzer]。生成された入力の一つひとつに model が答えを出せるので、人が書き出さなかった場合まで判定できます。1 と 2 は、ここでつながっています。
+
+**gap check は、どちらの条件にも対応しません。** 向いている対象を選ぶ話ではなく、書いた検査が足りているかを確かめる仕組みです。公式の文書は、gap check が示すものを、まだどの law も判定していない本番の振る舞いだとしています[^gap]。パターンが多い対象ほど「この検査は、すべての場合を見ているのか」が気になります。それに答えるのが gap check です。
+
+**law を文にする作業は、検査を走らせる前に効きます。** 公式の文書は、oracle が見つけるものとして、不具合のほかに設計上の問いを挙げています。文書とコードとテストが食い違っている所や、誰も決めていなかった振る舞いです[^decide]。
+
+0（単体テストしやすい）は、どれか 1 つの手法ではなく、全体の前提です。本番のコードを検査から呼び出せなければ、model と比べることも、壊して確かめることもできません。
+
 [^compare]: "The oracle gives the same generated changes to the model and to the real code, and compares what a user would see after each one." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L27-L29)
 [^faults]: "Independent models judge the behavior, and deliberately introduced faults test whether the checks notice failures." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L9-L10)
 [^roles]: "You decide the rules; the agent builds checks that explore generated inputs and sequences of operations." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L8-L9)
@@ -86,6 +106,10 @@ model は、その振る舞いに関わる状態だけを持てば済みます�
 [^small]: "A small model is easier to inspect. It is not correct because it is small." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L25-L26)
 [^combos]: "Oracles can find bugs that example tests miss, because the generator tries the combinations nobody wrote down." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L36-L37)
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
+[^property]: "A property test generalizes the input. … The test checks one rule for each … You still write the rule by hand." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L18-L21)
+[^fuzzer]: "Like a fuzzer, an oracle generates many inputs. Unlike a fuzzer, it does not only wait for a crash: it compares every result with what the code promises." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L51-L53)
+[^gap]: "The gap check then shows what is left: production behavior that no law judges yet." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L46-L47)
+[^decide]: "They also find design questions: places where the docs, the code, and the tests disagree, or behavior that nobody decided." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L37-L40)
 
 :::message
 **下書き: 章立て案**（本文を書く前の骨子です。決まったら消します）
