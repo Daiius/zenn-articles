@@ -15,9 +15,11 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。
 
+@[html-embed](figures/tanstack-oracles-personal-app/flow.html)
+
 検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
 
-@[html-embed](figures/tanstack-oracles-personal-app/flow.html)
+@[html-embed](figures/tanstack-oracles-personal-app/gapcheck.html)
 
 Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
 

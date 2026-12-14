@@ -15,40 +15,37 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。
 
-検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
-
 ```html-embed
 <div class="slide">
-  <h2>Oracles の検査の流れ</h2>
+  <h2>Oracle の検査: model の答えと比べる</h2>
   <div class="flow">
+    <div class="res"></div>
     <div class="card gen">
       <svg viewBox="0 0 60 52" aria-hidden="true"><defs><pattern id="g" x="6" y="2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3.5"/></pattern></defs><rect x="6" y="2" width="48" height="48" fill="url(#g)"/></svg>
       <div><b>入力を大量に生成</b><small>生成器が自動で作る</small></div>
     </div>
     <div class="arr a1"></div>
     <div class="arr a2"></div>
-    <div class="card box model">
-      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
-      <div><b>Model</b><small>law から答えを計算<span class="pc">する<br>小さなプログラム</span></small></div>
-    </div>
     <div class="card box impl">
       <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
       <div><b>検査対象のコード</b><small>実際の実装</small></div>
     </div>
+    <div class="card box model">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
+      <div><b>Model</b><small>law から答えを計算<span class="pc"><br>する小さなプログラム</span></small></div>
+    </div>
     <div class="arr b1"></div>
     <div class="arr b2"></div>
-    <div class="card cmp">
-      <svg viewBox="0 0 60 52" aria-hidden="true"><rect x="4" y="16" width="18" height="20" rx="3"/><rect x="38" y="16" width="18" height="20" rx="3"/><path d="M26 23h8M26 29h8"/></svg>
-      <div><b>結果を比べる</b><small>食い違いを見つける</small></div>
-    </div>
+    <span class="chip c1">コードの答え</span>
+    <div class="judge j1"><p><i class="ok">✓</i>一致: 合格</p><p><i class="ng">✗</i>不一致: 反例を報告</p></div>
+    <span class="chip c2">Model の答え</span>
   </div>
-  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m13 5-3 5 4 3-3 6"/></svg><span><b>Gap check</b>検査対象をわざと壊し、比較が気づくかを確かめる</span></p>
 </div>
 <style>
   html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
-         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; --ok:#15803d; --ng:#b91c1c; }
   html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
-         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; --ok:#6ee7a0; --ng:#ff9b9b; }
   body { margin:0; background:var(--bg); }
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
@@ -56,14 +53,14 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   h2 { font-size:20px; letter-spacing:.02em; }
   svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .flow { display:grid; gap:8px 0; align-items:stretch;
-          grid-template-columns:150px 32px 1fr 32px 150px;
-          grid-template-areas:"gen a1 model b1 cmp" "gen a2 impl b2 cmp"; }
+          grid-template-columns:150px 34px 1fr 34px 178px;
+          grid-template-areas:"gen a1 top b1 c1" "gen a2 model b2 c2"; }
   .gen { grid-area:gen; background:var(--a2bg); }
-  .model { grid-area:model; } .impl { grid-area:impl; }
-  .cmp { grid-area:cmp; background:var(--base); }
+  .impl, .mut { grid-area:top; } .model { grid-area:model; }
   .a1 { grid-area:a1; } .a2 { grid-area:a2; } .b1 { grid-area:b1; } .b2 { grid-area:b2; }
-  .arr { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:18px; }
-  .arr::before { content:"→"; }
+  .arr { display:flex; align-items:center; padding:0 3px; color:var(--mute); font-size:18px; }
+  .arr::before { content:""; flex:1; height:2px; background:currentColor; }
+  .arr::after { content:""; border-left:7px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; }
   .card { border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column;
           align-items:center; justify-content:center; gap:6px; text-align:center; }
   .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; }
@@ -75,23 +72,149 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .in { stroke:var(--bg); }
   .gen svg rect { stroke:none; }
   .gen svg circle { fill:var(--a2); stroke:none; opacity:.6; }
-  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
-  .base svg { flex:none; width:22px; height:22px; }
-  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  .card.mut { flex-direction:column; justify-content:center; gap:6px; text-align:center; border:2px dashed var(--mute); }
+  .mut svg { width:100%; max-width:262px; height:auto; }
+  .mb { stroke:var(--a1bg); stroke-width:2; }
+  .m0 { fill:var(--a1); } .m1 { fill:color-mix(in srgb, var(--a1) 72%, var(--a1bg)); } .m2 { fill:color-mix(in srgb, var(--a1) 48%, var(--a1bg)); }
+  .crk0 { stroke-width:8; fill:none; }
+  .crk0.m0 { stroke:var(--a1); } .crk0.m1 { stroke:color-mix(in srgb, var(--a1) 72%, var(--a1bg)); } .crk0.m2 { stroke:color-mix(in srgb, var(--a1) 48%, var(--a1bg)); }
+  .crk { stroke:var(--bg); stroke-width:3.5; }
+  .res { grid-row:1 / 3; grid-column:5; background:var(--base); border:1px solid var(--line); border-radius:12px; position:relative; }
+  .res::before { content:""; position:absolute; left:50%; top:40px; bottom:40px; width:2px; margin-left:-1px; background:var(--mute); opacity:.5; }
+  .chip { z-index:1; align-self:center; margin:0 10px 0 0; padding:3px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--mute);
+          font-size:12px; font-weight:700; text-align:center; }
+  .c1 { grid-area:c1; } .c2 { grid-area:c2; } .c1.dash { border:2px dashed var(--mute); }
+  .judge { z-index:1; grid-column:5; align-self:center; justify-self:center; padding:3px 6px; background:var(--base);
+           display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
+  .j1 { grid-row:1 / 3; }
+  .slide .judge p { font-size:12px; }
+  .judge b { align-self:center; margin-bottom:2px; padding:1px 10px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; }
+  .judge i { font-style:normal; font-weight:700; margin-right:4px; }
+  .ok { color:var(--ok); } .ng { color:var(--ng); }
   @media (max-width:640px) {
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
-    .flow { gap:2px 6px; grid-template-columns:1fr 1fr;
-            grid-template-areas:"gen gen" "a1 a1" "model impl" "b1 b1" "cmp cmp"; }
-    .a2, .b2 { display:none; }
-    .arr::before { content:"↓"; }
+    .flow { gap:3px 6px; grid-template-columns:5fr 0.6fr 4.4fr;
+            grid-template-areas:"gen gen gen" "a1 a1 a1" "top model model" "c1 c2 c2" "j1 j1 j1"; }
+    .res, .a2, .b1, .b2 { display:none; }
+    .arr { justify-content:center; }
+    .arr::before { content:"↓"; flex:none; height:auto; background:none; }
+    .arr::after { display:none; }
     .card { padding:8px; }
-    .gen, .cmp { flex-direction:row; gap:12px; text-align:left; }
+    .gen { flex-direction:row; gap:12px; text-align:left; }
     .box { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
     .card svg { height:36px; }
     .box svg { height:36px; width:auto; max-width:100%; }
     .pc { display:none; }
-    .slide .base { padding:6px 10px; }
+    .chip { margin:0 14px; }
+    .c1::before, .c2::before { content:"↓ "; color:var(--mute); font-weight:400; }
+    .judge { grid-column:auto; grid-row:auto; background:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; padding:2px 0; }
+    .j1 { grid-area:j1; }
+    .g .flow { grid-template-areas:"gen gen gen" "a1 a1 a1" "top top model" "c1 c1 c2" "j1 j1 j1"; }
+    .judge b { margin:0; }
+  }
+</style>
+```
+
+検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
+
+```html-embed
+<div class="slide g">
+  <h2>Gap check: わざと壊して、検査を試す</h2>
+  <div class="flow">
+    <div class="res"></div>
+    <div class="card gen">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><defs><pattern id="g" x="6" y="2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3.5"/></pattern></defs><rect x="6" y="2" width="48" height="48" fill="url(#g)"/></svg>
+      <div><b>入力を大量に生成</b><small>生成器が自動で作る</small></div>
+    </div>
+    <div class="arr a1"></div>
+    <div class="arr a2"></div>
+    <div class="card box mut">
+      <svg viewBox="0 -14 326 66" aria-hidden="true"><path d="M2 26h12M312 14h12"/><g transform="translate(140 -12)"><rect class="mb m2" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m2" d="m150 0-12 22 11 8-7 22"/><path class="crk" d="m150 0-12 22 11 8-7 22"/></g><g transform="translate(70 -6)"><rect class="mb m1" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m1" d="m126 0 9 17-13 12 10 23"/><path class="crk" d="m126 0 9 17-13 12 10 23"/></g><g transform="translate(0 0)"><rect class="mb m0" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m0" d="m62 0-10 19 13 10-10 23"/><path class="crk" d="m62 0-10 19 13 10-10 23"/></g></svg>
+      <div><b>わざと壊したコード</b><small>壊し方を変えて、何通りも</small></div>
+    </div>
+    <div class="card box model">
+      <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
+      <div><b>Model</b><small>law から答えを計算<span class="pc"><br>する小さなプログラム</span></small></div>
+    </div>
+    <div class="arr b1"></div>
+    <div class="arr b2"></div>
+    <span class="chip c1 dash">壊したコードの答え</span>
+    <div class="judge j1"><p><i class="ok">✓</i>不一致: 気づけた</p><p><i class="ng">✗</i>一致: 見逃し（gap）</p></div>
+    <span class="chip c2">Model の答え</span>
+  </div>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; --ok:#15803d; --ng:#b91c1c; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; --ok:#6ee7a0; --ng:#ff9b9b; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .flow { display:grid; gap:8px 0; align-items:stretch;
+          grid-template-columns:150px 34px 1fr 34px 178px;
+          grid-template-areas:"gen a1 top b1 c1" "gen a2 model b2 c2"; }
+  .gen { grid-area:gen; background:var(--a2bg); }
+  .impl, .mut { grid-area:top; } .model { grid-area:model; }
+  .a1 { grid-area:a1; } .a2 { grid-area:a2; } .b1 { grid-area:b1; } .b2 { grid-area:b2; }
+  .arr { display:flex; align-items:center; padding:0 3px; color:var(--mute); font-size:18px; }
+  .arr::before { content:""; flex:1; height:2px; background:currentColor; }
+  .arr::after { content:""; border-left:7px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column;
+          align-items:center; justify-content:center; gap:6px; text-align:center; }
+  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; }
+  .card svg { height:44px; flex:none; }
+  .box svg { height:40px; width:124px; }
+  .card b { display:block; font-size:14px; }
+  .card small { display:block; font-size:12px; color:var(--mute); }
+  .acc { fill:var(--a1); stroke:var(--a1); }
+  .in { stroke:var(--bg); }
+  .gen svg rect { stroke:none; }
+  .gen svg circle { fill:var(--a2); stroke:none; opacity:.6; }
+  .card.mut { flex-direction:column; justify-content:center; gap:6px; text-align:center; border:2px dashed var(--mute); }
+  .mut svg { width:100%; max-width:262px; height:auto; }
+  .mb { stroke:var(--a1bg); stroke-width:2; }
+  .m0 { fill:var(--a1); } .m1 { fill:color-mix(in srgb, var(--a1) 72%, var(--a1bg)); } .m2 { fill:color-mix(in srgb, var(--a1) 48%, var(--a1bg)); }
+  .crk0 { stroke-width:8; fill:none; }
+  .crk0.m0 { stroke:var(--a1); } .crk0.m1 { stroke:color-mix(in srgb, var(--a1) 72%, var(--a1bg)); } .crk0.m2 { stroke:color-mix(in srgb, var(--a1) 48%, var(--a1bg)); }
+  .crk { stroke:var(--bg); stroke-width:3.5; }
+  .res { grid-row:1 / 3; grid-column:5; background:var(--base); border:1px solid var(--line); border-radius:12px; position:relative; }
+  .res::before { content:""; position:absolute; left:50%; top:40px; bottom:40px; width:2px; margin-left:-1px; background:var(--mute); opacity:.5; }
+  .chip { z-index:1; align-self:center; margin:0 10px 0 0; padding:3px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--mute);
+          font-size:12px; font-weight:700; text-align:center; }
+  .c1 { grid-area:c1; } .c2 { grid-area:c2; } .c1.dash { border:2px dashed var(--mute); }
+  .judge { z-index:1; grid-column:5; align-self:center; justify-self:center; padding:3px 6px; background:var(--base);
+           display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
+  .j1 { grid-row:1 / 3; }
+  .slide .judge p { font-size:12px; }
+  .judge b { align-self:center; margin-bottom:2px; padding:1px 10px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; }
+  .judge i { font-style:normal; font-weight:700; margin-right:4px; }
+  .ok { color:var(--ok); } .ng { color:var(--ng); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .flow { gap:3px 6px; grid-template-columns:5fr 0.6fr 4.4fr;
+            grid-template-areas:"gen gen gen" "a1 a1 a1" "top model model" "c1 c2 c2" "j1 j1 j1"; }
+    .res, .a2, .b1, .b2 { display:none; }
+    .arr { justify-content:center; }
+    .arr::before { content:"↓"; flex:none; height:auto; background:none; }
+    .arr::after { display:none; }
+    .card { padding:8px; }
+    .gen { flex-direction:row; gap:12px; text-align:left; }
+    .box { flex-direction:column; justify-content:center; gap:4px; text-align:center; }
+    .card svg { height:36px; }
+    .box svg { height:36px; width:auto; max-width:100%; }
+    .pc { display:none; }
+    .chip { margin:0 14px; }
+    .c1::before, .c2::before { content:"↓ "; color:var(--mute); font-weight:400; }
+    .judge { grid-column:auto; grid-row:auto; background:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; padding:2px 0; }
+    .j1 { grid-area:j1; }
+    .g .flow { grid-template-areas:"gen gen gen" "a1 a1 a1" "top top model" "c1 c1 c2" "j1 j1 j1"; }
+    .judge b { margin:0; }
   }
 </style>
 ```
@@ -676,4 +799,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:ce1a89a210384bbc97fcc87e75b43ec911b4f4f5da54414fb437777389010e42（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:7be0a9071af9314d25a81f8507482fe2d08948ee19309bc44e0de6d840a595b6（直接編集しない） -->
