@@ -80,7 +80,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードには当てやすかったです。
 
-これは公式の文書にある条件ではありません。公式が書いているのは、Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
+これは公式の文書にある条件ではありません。公式が書いているのは、TanStack Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
 
 ### 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
 
@@ -126,24 +126,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
-#### 逆に、適用を避けた方がよさそうなもの
-
-公式の文書には、避ける対象も書かれています。私も、向いていないと感じた関数が 1 つありました。
-
-:::details 公式の記述と、向いていなかった例
-- **公式が挙げている、避ける対象**[^avoid]
-  - Law がコードの言い直しにしかならない、内部の補助関数
-  - どこにも書かれていない振る舞い（開発者がそこで決めたい場合を除く）
-- **どんな関数か**
-  - 乱数から見た目を作る関数です。seed を受け取り、決まった手順で乱数を引いて、絵のパラメータを組み立てます
-- **向いていなそうな理由**
-  - コードより短く言える「正しい答え」がありません。ある seed からどんな絵になるべきかは、手順そのものが決めています
-  - Law を書こうとすると「この手順で乱数を引いた結果になる」としか言えず、model が本番の写しになります
-  - 公式の基準にあった「何が正しい答えかは簡単に言える」の、ちょうど逆です
-- **公式の記述との違い**
-  - 公式の言う「内部の補助関数」ではありません。当てはまるのは、「law がコードの言い直しになる」の部分です
-:::
-
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
 [^memory]: "The decisions you capture become executable memory for the next agent." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L10-L11)
@@ -163,7 +145,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
 [^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
 [^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
-[^avoid]: "Avoid an internal helper whose only law would restate its code. Avoid behavior that nothing documents, unless the developer wants to decide it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L278-L279)
 [^replace]: "With an oracle in place, an agent can replace the machinery behind a promise (a faster algorithm, less code, a different data structure) while the oracle checks that the promise still holds." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L42-L44)
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)

@@ -396,10 +396,11 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ```html-embed
 <div class="slide">
-  <h2>Oracles を当てやすかった箇所</h2>
+  <h2>TanStack Oracles を当てやすかった箇所</h2>
+  <div class="stack">
   <div class="cols">
     <section class="panel p1">
-      <h3><span class="no">1</span>様々な要求のため、コードが複雑</h3>
+      <h3><span class="no">1</span>様々な要求のため、<wbr>コードが複雑</h3>
       <div class="art gap">
         <div class="side">
           <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
@@ -414,12 +415,12 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
       <p class="lead">複雑になる理由</p>
       <ul class="causes">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div><b>パフォーマンスの工夫</b><small>上位 10 件のタスク（公式の例）</small></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><div><b>フレームワークや保存先の作法</b><small>保存した履歴の読み直し</small></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><div><b>複数機能の状態が同居</b><small>将棋の盤で手順を進める・戻す</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><div><b>フレームワークや<wbr>保存先の作法</b><small>履歴の読み直し</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><div><b>複数機能の<wbr>状態が同居</b><small>将棋の盤で手順を<wbr>進める・戻す</small></div></li>
       </ul>
     </section>
     <section class="panel p2">
-      <h3><span class="no">2</span>パターンが多く、網羅しきれない</h3>
+      <h3><span class="no">2</span>パターンが多く、<wbr>網羅しきれない</h3>
       <div class="art gap">
         <div class="side">
           <svg viewBox="0 -4 60 52" aria-hidden="true"><circle class="mine" cx="10.7" cy="5.5" r="4.5"/><circle class="mine" cx="40.7" cy="16.5" r="4.5"/><circle class="mine" cx="23.6" cy="27.5" r="4.5"/><circle class="mine" cx="53.6" cy="38.5" r="4.5"/></svg>
@@ -431,28 +432,30 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
           <span>生成器が試す<br>組み合わせ</span>
         </div>
       </div>
-      <p class="lead">例: 端末とサーバの記録の同期</p>
+      <p class="lead">パターンが増える理由<span class="eg">（例: 端末とサーバの同期）</span></p>
       <ul class="causes one">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="13" rx="1.5"/><rect x="13" y="7" width="8" height="13" rx="1.5"/></svg><div><b>別の端末やタブ</b><small>異なるデータを先に同期していたら？</small></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><div><b>同じ名前の記録</b><small>端末とサーバの両方にあったら？</small></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>日時の欠け</b><small>日時が分からなかったら？</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg><div><b>順序の入れ替わり</b><small>別の端末やタブが<wbr>先に同期していた</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><div><b>データの重複</b><small>同じ名前の記録が<wbr>両方にあった</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="4 4"/></svg><div><b>値の欠け</b><small>記録の日時が<wbr>分からなかった</small></div></li>
       </ul>
     </section>
   </div>
-  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span><b>前提</b>単体テストしやすい構成になっている</span></p>
+  <p class="base"><small>前提</small>単体テストしやすい構成になっている</p>
+  </div>
 </div>
 <style>
-  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#cbd6e1;
          --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
-  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#2c3b49;
          --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
   body { margin:0; background:var(--bg); }
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
   .slide h2, .slide h3, .slide p, .slide ul { margin:0; padding:0; }
   h2 { font-size:20px; letter-spacing:.02em; }
-  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:0 14px; }
   .panel { border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; border:1px solid var(--line); }
+  .stack .panel { border-radius:12px 12px 0 0; border-bottom:0; }
   .p1 { --a:var(--a1); background:var(--a1bg); }
   .p2 { --a:var(--a2); background:var(--a2bg); }
   h3 { font-size:15px; display:flex; gap:8px; align-items:flex-start; }
@@ -475,22 +478,26 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
   .causes svg { flex:none; width:22px; height:22px; stroke:var(--a); }
   .causes b { display:block; font-size:13px; }
   .causes small { display:block; font-size:12px; color:var(--mute); }
-  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
-  .base svg { flex:none; width:22px; height:22px; }
-  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; }
+  .slide .base { background:var(--base); border-radius:4px 4px 10px 10px; padding:10px 12px; font-size:15px; font-weight:700; text-align:center; }
+  .base small { margin-right:10px; font-size:12px; font-weight:400; }
   @media (max-width:640px) {
+    .eg { display:none; }
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
-    .cols { grid-template-columns:1fr; gap:6px; }
-    .panel { padding:8px; gap:5px; }
-    h3 { font-size:14px; }
-    .art { padding:4px; }
-    .side svg { height:28px; }
+    .cols { gap:6px; padding:0 6px; }
+    .panel { padding:8px 6px; gap:6px; }
+    h3 { font-size:13px; gap:5px; word-break:keep-all; overflow-wrap:anywhere; }
+    .no { width:18px; height:18px; font-size:12px; line-height:18px; }
+    .art { padding:8px 4px; }
+    .gap { flex-direction:column; gap:4px; }
+    .vs { transform:rotate(90deg); line-height:1; }
+    .side svg { height:32px; max-width:100%; }
     .side br { display:none; }
-    .causes li { min-height:0; }
-    .causes { gap:3px; }
-    .causes small { display:none; }
-    .slide .base { padding:6px 10px; }
+    .causes li { min-height:0; gap:5px; align-items:flex-start; }
+    .causes svg { width:18px; height:18px; }
+    .causes b { font-size:12px; }
+    .causes b, .causes small { word-break:keep-all; overflow-wrap:anywhere; }
+    .slide .base { padding:8px 6px; font-size:13px; }
   }
 </style>
 ```
@@ -499,7 +506,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードには当てやすかったです。
 
-これは公式の文書にある条件ではありません。公式が書いているのは、Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
+これは公式の文書にある条件ではありません。公式が書いているのは、TanStack Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
 
 ### 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
 
@@ -545,24 +552,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
-#### 逆に、適用を避けた方がよさそうなもの
-
-公式の文書には、避ける対象も書かれています。私も、向いていないと感じた関数が 1 つありました。
-
-:::details 公式の記述と、向いていなかった例
-- **公式が挙げている、避ける対象**[^avoid]
-  - Law がコードの言い直しにしかならない、内部の補助関数
-  - どこにも書かれていない振る舞い（開発者がそこで決めたい場合を除く）
-- **どんな関数か**
-  - 乱数から見た目を作る関数です。seed を受け取り、決まった手順で乱数を引いて、絵のパラメータを組み立てます
-- **向いていなそうな理由**
-  - コードより短く言える「正しい答え」がありません。ある seed からどんな絵になるべきかは、手順そのものが決めています
-  - Law を書こうとすると「この手順で乱数を引いた結果になる」としか言えず、model が本番の写しになります
-  - 公式の基準にあった「何が正しい答えかは簡単に言える」の、ちょうど逆です
-- **公式の記述との違い**
-  - 公式の言う「内部の補助関数」ではありません。当てはまるのは、「law がコードの言い直しになる」の部分です
-:::
-
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
 [^memory]: "The decisions you capture become executable memory for the next agent." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L10-L11)
@@ -582,7 +571,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
 [^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
 [^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
-[^avoid]: "Avoid an internal helper whose only law would restate its code. Avoid behavior that nothing documents, unless the developer wants to decide it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L278-L279)
 [^replace]: "With an oracle in place, an agent can replace the machinery behind a promise (a faster algorithm, less code, a different data structure) while the oracle checks that the promise still holds." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L42-L44)
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
@@ -763,4 +751,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:6cfd5b94c07753d32b154312c54cdfcd5bb50b626ed892e265a0bb42abae99a3（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:9b2ccbd1098dca34483ea69cd526135dcfb7e36ec4fa7e128d7d473ff4db273b（直接編集しない） -->
