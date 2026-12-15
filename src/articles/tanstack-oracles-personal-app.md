@@ -19,6 +19,8 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
 
+図の「手法」は、公式が組み合わせていると説明している 4 つのテスト手法[^combine]を、私が部品ごとに対応づけたものです。
+
 @[html-embed](figures/tanstack-oracles-personal-app/flow.html)
 
 検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
@@ -124,29 +126,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
-#### それぞれに、Oracles のどの仕組みが効いているか
-
-公式の文書は、Oracles を 4 つのテスト手法の組み合わせだと説明しています[^combine]。上に挙げた条件が、そのうちのどれに支えられているかを整理します。手法と仕組みの対応づけは、公式の説明をもとにした私の理解です。
-
-@[html-embed](figures/tanstack-oracles-personal-app/mechanisms.html)
-
-| Oracles の仕組み | 対応するテスト手法 | 関係する条件 |
-|---|---|---|
-| law を文にする | （手法ではなく、人の作業） | 1. law を短く言える |
-| model が答えを出し、本番と比べる | モデルベーステスト | 1. law の外の要求でコードが複雑 |
-| 入力や、一連の操作を大量に生成する | 性質テスト、ファジング | 2. パターンが多い |
-| 本番をわざと壊し、検査が気づくか確かめる（gap check） | ミューテーションテスト | （条件ではなく、検査そのものの点検） |
-
-**1 を支えているのは、model との比較です。** 性質テストでは、入力は生成されますが、確かめる規則は人が 1 つずつ書きます[^property]。Oracles では、どの入力に対しても model が答えを出します。Model は law の外の要求を無視して素朴に計算するので、複雑な本番と突き合わせる意味があります。
-
-**2 を支えているのは、入力の生成です。** 生成には fast-check が使われています（`@tanstack/oracles` は fast-check を peer dependency として要求します）。ファジングとの違いとして、公式の文書は、クラッシュを待つだけでなく、すべての結果を約束と比べることを挙げています[^fuzzer]。生成された入力の一つひとつに model が答えを出せるので、人が書き出さなかった場合まで判定できます。1 と 2 は、ここでつながっています。
-
-**Gap check は、どちらの条件にも対応しません。** 向いている対象を選ぶ話ではなく、書いた検査が足りているかを確かめる仕組みです。公式の文書は、gap check が示すものを、まだどの law も判定していない本番の振る舞いだとしています[^gap]。パターンが多い対象ほど「この検査は、すべての場合を見ているのか」が気になります。それに答えるのが gap check です。
-
-**Law を文にする作業は、検査を走らせる前に効きます。** 公式の文書は、oracle が見つけるものとして、不具合のほかに設計上の問いを挙げています。文書とコードとテストが食い違っている所や、誰も決めていなかった振る舞いです[^decide]。
-
-0（単体テストしやすい）は、どれか 1 つの手法ではなく、全体の前提です。本番のコードを検査から呼び出せなければ、model と比べることも、壊して確かめることもできません。
-
 #### 逆に、適用を避けた方がよさそうなもの
 
 公式の文書には、避ける対象も書かれています。私も、向いていないと感じた関数が 1 つありました。
@@ -182,10 +161,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 [^small]: "A small model is easier to inspect. It is not correct because it is small." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L25-L26)
 [^combos]: "Oracles can find bugs that example tests miss, because the generator tries the combinations nobody wrote down." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L36-L37)
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
-[^property]: "A property test generalizes the input. … The test checks one rule for each … You still write the rule by hand." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L18-L21)
-[^fuzzer]: "Like a fuzzer, an oracle generates many inputs. Unlike a fuzzer, it does not only wait for a crash: it compares every result with what the code promises." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L51-L53)
-[^gap]: "The gap check then shows what is left: production behavior that no law judges yet." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L46-L47)
-[^decide]: "They also find design questions: places where the docs, the code, and the tests disagree, or behavior that nobody decided." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L37-L40)
 [^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
 [^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
 [^avoid]: "Avoid an internal helper whose only law would restate its code. Avoid behavior that nothing documents, unless the developer wants to decide it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L278-L279)

@@ -19,6 +19,8 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
 
+図の「手法」は、公式が組み合わせていると説明している 4 つのテスト手法[^combine]を、私が部品ごとに対応づけたものです。
+
 ```html-embed
 <div class="slide">
   <div class="head"><h2>TanStack Oracles の検査</h2><p class="key"><i>手法</i>組み合わせている既存のテスト手法</p></div>
@@ -543,105 +545,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
-#### それぞれに、Oracles のどの仕組みが効いているか
-
-公式の文書は、Oracles を 4 つのテスト手法の組み合わせだと説明しています[^combine]。上に挙げた条件が、そのうちのどれに支えられているかを整理します。手法と仕組みの対応づけは、公式の説明をもとにした私の理解です。
-
-```html-embed
-<div class="slide">
-  <h2>どの仕組みが、どの箇所に効くか</h2>
-  <div class="cards">
-    <section class="card c1">
-      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="paper" x="22" y="6" width="76" height="40" rx="6"/><path class="accl" d="M34 20h52"/><path class="dim" d="M34 32h30"/></svg>
-      <b>Law を文にする</b>
-      <small>人の作業</small>
-      <p class="tag"><span class="no">1</span>コードが複雑</p>
-    </section>
-    <section class="card c1">
-      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="4" y="17" width="24" height="18" rx="4"/><path d="M36 23h8M36 29h8"/><rect class="acc" x="52" y="8" width="64" height="36" rx="6"/><g class="in"><rect x="58" y="20" width="12" height="12" rx="2"/><path d="m78 26 6-6 6 6-6 6z"/><rect x="98" y="20" width="12" height="12" rx="2"/><path d="M70 26h8M90 26h8M64 20v-6h40v6"/></g></svg>
-      <b>Model と比べる</b>
-      <small>モデルベーステスト</small>
-      <p class="tag"><span class="no">1</span>コードが複雑</p>
-    </section>
-    <section class="card c2">
-      <svg viewBox="0 0 120 52" aria-hidden="true"><defs><pattern id="m" x="6" y="4" width="12" height="11" patternUnits="userSpaceOnUse"><circle cx="6" cy="5.5" r="3.5"/></pattern></defs><rect class="dots" x="6" y="4" width="108" height="44" fill="url(#m)"/></svg>
-      <b>入力を大量に生成</b>
-      <small>性質テスト、ファジング</small>
-      <p class="tag"><span class="no">2</span>パターンが多い</p>
-    </section>
-    <section class="card c0">
-      <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="14" y="8" width="92" height="36" rx="6"/><g class="in"><rect x="22" y="20" width="12" height="12" rx="2"/><rect x="86" y="20" width="12" height="12" rx="2"/><path d="M34 26h14M72 26h14"/></g><path class="crack" d="m64 4-9 16 11 8-9 20"/></svg>
-      <b>Gap check</b>
-      <small>ミューテーションテスト</small>
-      <p class="tag">検査そのものの点検</p>
-    </section>
-  </div>
-  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span><b>前提</b>単体テストしやすい（検査からコードを呼び出せる）</span></p>
-</div>
-<style>
-  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1;
-         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
-  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530;
-         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
-  body { margin:0; background:var(--bg); }
-  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
-           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
-  .slide h2, .slide p { margin:0; padding:0; }
-  h2 { font-size:20px; letter-spacing:.02em; }
-  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
-          align-items:center; gap:3px; text-align:center; }
-  .c1 { --a:var(--a1); background:var(--a1bg); }
-  .c2 { --a:var(--a2); background:var(--a2bg); }
-  .c0 { --a:var(--a1); background:var(--base); }
-  .card svg { height:48px; margin-bottom:4px; }
-  .card b { font-size:14px; }
-  .card small { font-size:12px; color:var(--mute); }
-  .slide .tag { margin-top:6px; padding:3px 10px 3px 4px; border-radius:14px; background:var(--bg); font-size:12px; font-weight:700;
-         display:flex; align-items:center; gap:6px; }
-  .c0 .tag { padding-left:10px; }
-  .no { width:18px; height:18px; border-radius:50%; background:var(--a); color:var(--bg); font-size:12px; line-height:18px; }
-  .acc { fill:var(--a1); stroke:var(--a1); }
-  .in { stroke:var(--bg); }
-  .paper { fill:var(--bg); stroke:var(--line); }
-  .accl { stroke:var(--a1); stroke-width:5; }
-  .dim { stroke:var(--line); stroke-width:5; }
-  .dots { stroke:none; }
-  .c2 circle { fill:var(--a2); stroke:none; opacity:.6; }
-  .crack { stroke:var(--text); stroke-width:3; }
-  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
-  .base svg { flex:none; width:22px; height:22px; }
-  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
-  @media (max-width:640px) {
-    .slide { padding:8px; gap:6px; }
-    h2 { font-size:16px; }
-    .cards { grid-template-columns:1fr 1fr; gap:6px; }
-    .card { padding:8px 6px; gap:2px; }
-    .card svg { height:40px; margin-bottom:2px; }
-    .slide .tag { margin-top:4px; }
-    .slide .base { padding:6px 10px; }
-  }
-</style>
-```
-
-| Oracles の仕組み | 対応するテスト手法 | 関係する条件 |
-|---|---|---|
-| law を文にする | （手法ではなく、人の作業） | 1. law を短く言える |
-| model が答えを出し、本番と比べる | モデルベーステスト | 1. law の外の要求でコードが複雑 |
-| 入力や、一連の操作を大量に生成する | 性質テスト、ファジング | 2. パターンが多い |
-| 本番をわざと壊し、検査が気づくか確かめる（gap check） | ミューテーションテスト | （条件ではなく、検査そのものの点検） |
-
-**1 を支えているのは、model との比較です。** 性質テストでは、入力は生成されますが、確かめる規則は人が 1 つずつ書きます[^property]。Oracles では、どの入力に対しても model が答えを出します。Model は law の外の要求を無視して素朴に計算するので、複雑な本番と突き合わせる意味があります。
-
-**2 を支えているのは、入力の生成です。** 生成には fast-check が使われています（`@tanstack/oracles` は fast-check を peer dependency として要求します）。ファジングとの違いとして、公式の文書は、クラッシュを待つだけでなく、すべての結果を約束と比べることを挙げています[^fuzzer]。生成された入力の一つひとつに model が答えを出せるので、人が書き出さなかった場合まで判定できます。1 と 2 は、ここでつながっています。
-
-**Gap check は、どちらの条件にも対応しません。** 向いている対象を選ぶ話ではなく、書いた検査が足りているかを確かめる仕組みです。公式の文書は、gap check が示すものを、まだどの law も判定していない本番の振る舞いだとしています[^gap]。パターンが多い対象ほど「この検査は、すべての場合を見ているのか」が気になります。それに答えるのが gap check です。
-
-**Law を文にする作業は、検査を走らせる前に効きます。** 公式の文書は、oracle が見つけるものとして、不具合のほかに設計上の問いを挙げています。文書とコードとテストが食い違っている所や、誰も決めていなかった振る舞いです[^decide]。
-
-0（単体テストしやすい）は、どれか 1 つの手法ではなく、全体の前提です。本番のコードを検査から呼び出せなければ、model と比べることも、壊して確かめることもできません。
-
 #### 逆に、適用を避けた方がよさそうなもの
 
 公式の文書には、避ける対象も書かれています。私も、向いていないと感じた関数が 1 つありました。
@@ -677,10 +580,6 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 [^small]: "A small model is easier to inspect. It is not correct because it is small." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L25-L26)
 [^combos]: "Oracles can find bugs that example tests miss, because the generator tries the combinations nobody wrote down." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L36-L37)
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
-[^property]: "A property test generalizes the input. … The test checks one rule for each … You still write the rule by hand." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L18-L21)
-[^fuzzer]: "Like a fuzzer, an oracle generates many inputs. Unlike a fuzzer, it does not only wait for a crash: it compares every result with what the code promises." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L51-L53)
-[^gap]: "The gap check then shows what is left: production behavior that no law judges yet." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L46-L47)
-[^decide]: "They also find design questions: places where the docs, the code, and the tests disagree, or behavior that nobody decided." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L37-L40)
 [^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
 [^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
 [^avoid]: "Avoid an internal helper whose only law would restate its code. Avoid behavior that nothing documents, unless the developer wants to decide it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L278-L279)
@@ -864,4 +763,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:8bbb019b9ad0888a2e170ea741da081a9baf925ed240102310ac7335adeeb200（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:6cfd5b94c07753d32b154312c54cdfcd5bb50b626ed892e265a0bb42abae99a3（直接編集しない） -->
