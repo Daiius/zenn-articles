@@ -11,28 +11,34 @@ published: false
 
 「こう振る舞うべき」という約束（law）を決め、それを元に正しい答えを計算する小さなプログラム（model）を作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
 
+不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、公式が挙げる目的の 1 つです[^purpose]。たとえば TanStack DB の開発者は、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と書いています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
+
+### どんな仕組みか？
+
 Law は、たとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
 
-検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。
+検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
 
 ```html-embed
 <div class="slide">
-  <h2>Oracle の検査: model の答えと比べる</h2>
+  <div class="head"><h2>TanStack Oracles の検査</h2><p class="key"><i>手法</i>組み合わせている既存のテスト手法</p></div>
   <div class="flow">
     <div class="res"></div>
     <div class="card gen">
       <svg viewBox="0 0 60 52" aria-hidden="true"><defs><pattern id="g" x="6" y="2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3.5"/></pattern></defs><rect x="6" y="2" width="48" height="48" fill="url(#g)"/></svg>
       <div><b>入力を大量に生成</b><small>生成器が自動で作る</small></div>
+      <div class="tech"><i>Property-based testing</i><i>Fuzzing</i></div>
     </div>
     <div class="arr a1"></div>
     <div class="arr a2"></div>
     <div class="card box impl">
-      <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
+      <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
       <div><b>検査対象のコード</b><small>実際の実装</small></div>
     </div>
     <div class="card box model">
       <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
       <div><b>Model</b><small>law から答えを計算<span class="pc"><br>する小さなプログラム</span></small></div>
+      <div class="tech"><i>Model-based testing</i></div>
     </div>
     <div class="arr b1"></div>
     <div class="arr b2"></div>
@@ -51,7 +57,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
   .slide h2, .slide p { margin:0; padding:0; }
-  h2 { font-size:20px; letter-spacing:.02em; }
+  h2 { font-size:20px; letter-spacing:.02em; word-break:keep-all; overflow-wrap:anywhere; }
   svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .flow { display:grid; gap:8px 0; align-items:stretch;
           grid-template-columns:150px 34px 1fr 34px 178px;
@@ -95,6 +101,14 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .next { background:var(--base); border-radius:10px; padding:8px 12px; display:grid; grid-template-columns:auto auto 1fr; gap:4px 8px; font-size:13px; align-items:baseline; }
   .next i { font-style:normal; font-weight:700; }
   .next b { white-space:nowrap; }
+  .tech { display:flex; flex-wrap:wrap; justify-content:center; gap:3px 4px; }
+  .tech i, .key i { padding:0 7px; border-radius:10px; border:1px solid color-mix(in srgb, var(--mute) 40%, transparent); color:var(--mute); font-size:12px; font-style:normal; line-height:17px; white-space:nowrap; }
+  .model { flex-wrap:wrap; row-gap:6px; }
+  .card > .tech { flex-basis:100%; }
+  .gen > .tech { flex-basis:auto; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:2px 12px; flex-wrap:wrap; margin-bottom:4px; }
+  .slide .key { margin-left:auto; font-size:12px; color:var(--mute); }
+  .key i { margin-right:5px; }
   @media (max-width:640px) {
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
@@ -111,6 +125,10 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     .card svg { height:36px; }
     .box svg { height:36px; width:auto; max-width:100%; }
     .pc { display:none; }
+    .model { flex-wrap:nowrap; }
+    .model > .tech { flex-basis:auto; }
+    .gen > .tech { flex-basis:100%; }
+    .card.gen { flex-wrap:wrap; justify-content:center; gap:4px 12px; }
     .chip { margin:0 14px; }
     .c1::before, .c2::before { content:"↓ "; color:var(--mute); font-weight:400; }
     .judge { grid-column:auto; grid-row:auto; background:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; padding:2px 0; }
@@ -125,7 +143,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 ```html-embed
 <div class="slide g">
-  <h2>Gap check: わざと壊して、検査を試す</h2>
+  <div class="head"><h2>Gap check: わざと壊して、テストをテスト</h2><p class="key"><i>手法</i>組み合わせている既存のテスト手法</p></div>
   <div class="flow">
     <div class="res"></div>
     <div class="card gen">
@@ -135,8 +153,9 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     <div class="arr a1"></div>
     <div class="arr a2"></div>
     <div class="card box mut">
-      <svg viewBox="0 -14 326 66" aria-hidden="true"><path d="M2 26h12M312 14h12"/><g transform="translate(140 -12)"><rect class="mb m2" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m2" d="m150 0-12 22 11 8-7 22"/><path class="crk" d="m150 0-12 22 11 8-7 22"/></g><g transform="translate(70 -6)"><rect class="mb m1" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m1" d="m126 0 9 17-13 12 10 23"/><path class="crk" d="m126 0 9 17-13 12 10 23"/></g><g transform="translate(0 0)"><rect class="mb m0" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m0" d="m62 0-10 19 13 10-10 23"/><path class="crk" d="m62 0-10 19 13 10-10 23"/></g></svg>
+      <svg viewBox="0 -14 326 66" aria-hidden="true"><path d="M2 26h12M312 14h12"/><g transform="translate(140 -12)"><rect class="mb m2" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m2" d="m150 0-12 22 11 8-7 22"/><path class="crk" d="m150 0-12 22 11 8-7 22"/></g><g transform="translate(70 -6)"><rect class="mb m1" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m1" d="m126 0 9 17-13 12 10 23"/><path class="crk" d="m126 0 9 17-13 12 10 23"/></g><g transform="translate(0 0)"><rect class="mb m0" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g><path class="crk0 m0" d="m62 0-10 19 13 10-10 23"/><path class="crk" d="m62 0-10 19 13 10-10 23"/></g></svg>
       <div><b>わざと壊したコード</b><small>壊し方を変えて、何通りも</small></div>
+      <div class="tech"><i>Mutation testing</i></div>
     </div>
     <div class="card box model">
       <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
@@ -208,6 +227,11 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .why u { text-decoration:none; text-align:center; padding:0 8px; border-radius:10px; background:var(--mute); color:var(--bg); font-weight:700; white-space:nowrap; }
   .why span { display:flex; flex-wrap:wrap; gap:3px 6px; }
   .why s { text-decoration:none; padding:0 8px; border-radius:10px; background:var(--bg); border:1px solid var(--line); }
+  .tech { display:flex; flex-wrap:wrap; justify-content:center; gap:3px 4px; }
+  .tech i, .key i { padding:0 7px; border-radius:10px; border:1px solid color-mix(in srgb, var(--mute) 40%, transparent); color:var(--mute); font-size:12px; font-style:normal; line-height:17px; white-space:nowrap; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:2px 12px; flex-wrap:wrap; margin-bottom:4px; }
+  .slide .key { margin-left:auto; font-size:12px; color:var(--mute); }
+  .key i { margin-right:5px; }
   @media (max-width:640px) {
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
@@ -227,6 +251,14 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
     .card svg { height:36px; }
     .box svg { height:36px; width:auto; max-width:100%; }
     .pc { display:none; }
+    .head { margin:0; }
+    .key { display:none; }
+    .card.mut { gap:4px; }
+    .tech i::before { content:"手法: "; }
+    .card.gen { padding:4px 8px; }
+    .card.gen svg { height:30px; }
+    .card.gen small { display:none; }
+    .arr { font-size:14px; }
     .chip { margin:0 14px; }
     .c1::before, .c2::before { content:"↓ "; color:var(--mute); font-weight:400; }
     .judge { grid-column:auto; grid-row:auto; background:none; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; padding:2px 0; }
@@ -239,7 +271,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
 
-> 引用の原文はすべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からで、日本語は私の要約です。
+> 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
 ## TanStack Oracles、どこにどう使えるの？
 
@@ -261,38 +293,45 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ```html-embed
 <div class="slide">
-  <h2>公式が挙げる、向いている対象</h2>
-  <p class="base top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span><b>基準</b>壊れやすく、何が正しい答えかは簡単に言える振る舞い</span></p>
+  <h2>公式が挙げる、<wbr>TanStack Oracles に<wbr>向いている箇所の傾向</h2>
+  <div class="where">
+  <p class="crit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>壊れやすいが、正しい答えは簡単に言える箇所</span></p>
   <div class="cards">
     <section class="card">
       <svg viewBox="0 0 120 52" aria-hidden="true"><rect class="acc" x="8" y="14" width="26" height="24" rx="5"/><rect class="hol" x="86" y="14" width="26" height="24" rx="5"/><path d="M42 20h34m-6-6 6 6-6 6M78 34H44m6-6-6 6 6 6"/></svg>
-      <b>往復</b>
+      <b>変換しても元に戻せる</b>
       <small>パースとシリアライズ、<br>エンコードとデコード</small>
-      <p class="tag none">この記事では扱わない</p>
     </section>
     <section class="card">
       <svg viewBox="0 0 120 52" aria-hidden="true"><path d="M4 26h12m-5-5 5 5-5 5M104 26h12m-5-5 5 5-5 5"/><rect class="acc" x="22" y="16" width="16" height="20" rx="3"/><rect class="acc" x="42" y="16" width="16" height="20" rx="3"/><rect class="acc" x="62" y="16" width="16" height="20" rx="3"/><rect class="hol" x="82" y="16" width="16" height="20" rx="3"/></svg>
-      <b>呼び出すたびに変わる状態</b>
+      <b>呼び出すたびに状態が変わる</b>
       <small>キャッシュ、キューなど</small>
-      <p class="tag">例: 将棋の盤の手順</p>
     </section>
     <section class="card">
       <svg viewBox="0 0 120 52" aria-hidden="true"><path class="bar" d="M10 12h30M10 26h12M10 40h21"/><path d="M50 26h18m-6-6 6 6-6 6"/><path class="bar on" d="M80 12h12M80 26h21M80 40h30"/></svg>
-      <b>順序・タイミング・正規化</b>
-      <small>の規則</small>
-      <p class="tag">例: 同期、履歴の読み直し</p>
+      <b>順序やタイミングに規則がある</b>
+      <small>正規化の規則も含む</small>
     </section>
   </div>
-  <p class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13m-4-4 4 4-4 4M20 16H7m4-4-4 4 4 4"/></svg><span><b>効く作業</b>約束を確かめながら、裏の仕組みを差し替える</span></p>
+  </div>
+  <div class="swap">
+    <p><b>Oracle があると</b>law を守っているか検査しながら、コードの中身を差し替えられる</p>
+    <div class="pair">
+      <div><svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><rect x="4" y="15" width="26" height="16" rx="3"/><path d="M30 23h30M84 23h30"/><ellipse cx="72" cy="13" rx="12" ry="3.5"/><path d="M60 13v20c0 2 5 3.5 12 3.5s12-1.500 12-3.500V13"/><rect x="114" y="15" width="26" height="16" rx="3"/></g></svg><small>今の実装</small></div>
+      <svg class="to" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 12h27m-8-8 8 8-8 8"/></svg>
+      <div><svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg><small>差し替えた実装</small></div>
+      <div class="same">どちらも同じ law で検査</div>
+    </div>
+  </div>
 </div>
 <style>
-  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1; --a:#0f766e; --abg:#e9f6f4; }
-  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530; --a:#5fd4c6; --abg:#102b29; }
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1; --a:#1d5fc4; --abg:#eef4fd; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530; --a:#8ec0ff; --abg:#15263b; }
   body { margin:0; background:var(--bg); }
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
   .slide h2, .slide p { margin:0; padding:0; }
-  h2 { font-size:20px; letter-spacing:.02em; }
+  h2 { font-size:20px; letter-spacing:.02em; word-break:keep-all; overflow-wrap:anywhere; }
   svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
@@ -300,50 +339,54 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
   .card svg { height:48px; margin-bottom:4px; }
   .card b { font-size:14px; }
   .card small { font-size:12px; color:var(--mute); flex:1; }
-  .slide .tag { margin-top:6px; padding:3px 10px; border-radius:14px; background:var(--bg); font-size:12px; font-weight:700; }
-  .slide .tag.none { background:none; color:var(--mute); font-weight:400; }
   .acc { fill:var(--a); stroke:var(--a); }
   .hol { stroke:var(--a); }
   .bar { stroke:var(--mute); stroke-width:6; }
   .bar.on { stroke:var(--a); }
-  .slide .base { background:var(--base); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; align-items:center; gap:8px; }
-  .slide .top { font-size:14px; font-weight:700; }
-  .base svg { flex:none; width:22px; height:22px; }
-  .base b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  .where, .swap { background:var(--base); border-radius:12px; padding:10px 12px 12px; font-size:13px; }
+  .slide .crit { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:14px; font-weight:700; }
+  .crit svg { flex:none; width:22px; height:22px; }
+  .swap b { margin-right:8px; padding:1px 8px; border-radius:10px; background:var(--text); color:var(--bg); font-size:12px; white-space:nowrap; }
+  .pair { display:grid; grid-template-columns:1fr 34px 1fr; gap:0 8px; align-items:center; max-width:480px; margin:10px auto 0; text-align:center; }
+  .pair svg { display:block; width:100%; height:48px; }
+  .pair .to { height:24px; margin-bottom:18px; }
+  .pair small { font-size:12px; font-weight:700; }
+  .in { stroke:var(--bg); }
+  .same { grid-column:1 / -1; margin-top:6px; padding:3px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:12px; font-weight:700; }
   @media (max-width:640px) {
+    .where, .swap { padding:8px; }
+    .slide .crit { margin-bottom:6px; font-size:13px; }
+    .pair { grid-template-columns:1fr 20px 1fr; gap:0 6px; margin-top:6px; }
+    .pair svg { height:36px; }
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
     .cards { grid-template-columns:1fr; gap:6px; }
-    .card { display:grid; grid-template-columns:84px 1fr; grid-template-areas:"art name" "art sub" "art tag"; text-align:left; justify-items:start;
+    .card { display:grid; grid-template-columns:84px 1fr; grid-template-areas:"art name" "art sub"; text-align:left; justify-items:start;
             padding:6px 10px; gap:0 10px; align-items:center; }
     .card svg { grid-area:art; height:auto; width:84px; margin:0; }
-    .card b { grid-area:name; } .card small { grid-area:sub; } .card small br { display:none; }
-    .slide .tag { grid-area:tag; margin-top:2px; }
-    .slide .tag.none { padding-left:0; }
-    .slide .base { padding:6px 10px; }
-    .slide .top { font-size:13px; }
+    .card b { grid-area:name; } .card small { grid-area:sub; }
   }
 </style>
 ```
 
 基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
 
-向いている対象の特徴がいくつか挙げられています。対象の形についてのものは、次の 3 つです[^shape]。
+向いている箇所の傾向（原文では "Good signs"）も、いくつか挙げられています。振る舞いの形についてのものは、次の 3 つです[^shape]。分類ではないので、1 つの箇所に複数当てはまることもあります。
 
-- 往復（パースとシリアライズ、エンコードとデコード、コピーと比較）
-- キャッシュやキューなど、何度も呼び出すうちに変わっていく状態
-- 順序、タイミング、正規化の規則
+- 変換して戻したりコピーしたりしても、元と同じ内容になる（パースとシリアライズ、エンコードとデコード、コピーと比較）
+- 何度も呼び出すうちに、状態が変わっていく（キャッシュ、キューなど）
+- 順序、タイミング、正規化に規則がある
 
 残りは、不具合が起きたときの影響が大きい所を優先する、という趣旨のものなので省きます[^impact]。
 
-この記事の後半では、こうした形の対象に実際に当ててみた例を書きます。
+この記事の後半では、このうち 2 つについて、実際に当ててみた例を書きます。1 つ目の傾向については、たまたま手元にちょうどよい題材がありませんでした。
 
-- **何度も呼び出すうちに変わっていく状態**
+- **何度も呼び出すうちに、状態が変わっていく**
   - 将棋の盤編集・棋譜再生を兼ねた画面で、指した手順を進めたり戻したりする部分（2 つ目の題材）
-- **順序、タイミング、正規化の規則**
+- **順序、タイミング、正規化に規則がある**
   - 端末とサーバの記録の同期と、保存した履歴の読み直し（1 つ目の題材）
 
-対象の性質とは別に、効く作業も 1 つ書かれています。Oracle があれば、約束の裏にある仕組み（より速いアルゴリズム、別のデータ構造など）を、約束が保たれているかを確かめながら差し替えられます[^replace]。
+対象の性質とは別に、oracle を用意しておくと進めやすくなる作業も 1 つ書かれています。実装の差し替えです。Oracle があれば、law を守っているか検査しながら、コードの中身を差し替えられます（より速いアルゴリズムや、別のデータ構造にするなど）[^replace]。
 
 ## 実際に適応し易いと感じた箇所
 
@@ -362,7 +405,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
         </div>
         <div class="vs">⇔</div>
         <div class="side">
-          <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h8"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
+          <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
           <span>実装は<br>込み入っている</span>
         </div>
       </div>
@@ -582,7 +625,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 </style>
 ```
 
-| Oracles の仕組み | 元になっている手法 | 関係する条件 |
+| Oracles の仕組み | 対応するテスト手法 | 関係する条件 |
 |---|---|---|
 | law を文にする | （手法ではなく、人の作業） | 1. law を短く言える |
 | model が答えを出し、本番と比べる | モデルベーステスト | 1. law の外の要求でコードが複雑 |
@@ -617,9 +660,13 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
   - 公式の言う「内部の補助関数」ではありません。当てはまるのは、「law がコードの言い直しになる」の部分です
 :::
 
+[^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
+[^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
+[^memory]: "The decisions you capture become executable memory for the next agent." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L10-L11)
 [^compare]: "The oracle gives the same generated changes to the model and to the real code, and compares what a user would see after each one." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L27-L29)
 [^faults]: "Independent models judge the behavior, and deliberately introduced faults test whether the checks notice failures." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L9-L10)
 [^roles]: "You decide the rules; the agent builds checks that explore generated inputs and sequences of operations." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L8-L9)
+[^oracle-term]: "The parts that judge production behavior: law, histories, model, driver, and check." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L25)
 [^combine]: "It combines property-based testing, model-based testing, fuzzing and mutation testing." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L7-L8)
 [^criterion]: "Look for behavior that is easy to break, and whose right answer is simpler to state than the code that produces it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L261-L262)
 [^law]: "law: A promised behavior, stated so that a reader could predict an observation without reading production." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L11)
@@ -817,4 +864,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:e168867de647dc6bfa7082f91e8adcf6c33f501b84fcd02e449450691ff1007b（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:8bbb019b9ad0888a2e170ea741da081a9baf925ed240102310ac7335adeeb200（直接編集しない） -->

@@ -11,9 +11,13 @@ published: false
 
 「こう振る舞うべき」という約束（law）を決め、それを元に正しい答えを計算する小さなプログラム（model）を作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
 
+不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、公式が挙げる目的の 1 つです[^purpose]。たとえば TanStack DB の開発者は、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と書いています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
+
+### どんな仕組みか？
+
 Law は、たとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
 
-検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。
+検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
 
 @[html-embed](figures/tanstack-oracles-personal-app/flow.html)
 
@@ -23,7 +27,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
 
-> 引用の原文はすべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からで、日本語は私の要約です。
+> 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
 ## TanStack Oracles、どこにどう使えるの？
 
@@ -47,22 +51,22 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
 
-向いている対象の特徴がいくつか挙げられています。対象の形についてのものは、次の 3 つです[^shape]。
+向いている箇所の傾向（原文では "Good signs"）も、いくつか挙げられています。振る舞いの形についてのものは、次の 3 つです[^shape]。分類ではないので、1 つの箇所に複数当てはまることもあります。
 
-- 往復（パースとシリアライズ、エンコードとデコード、コピーと比較）
-- キャッシュやキューなど、何度も呼び出すうちに変わっていく状態
-- 順序、タイミング、正規化の規則
+- 変換して戻したりコピーしたりしても、元と同じ内容になる（パースとシリアライズ、エンコードとデコード、コピーと比較）
+- 何度も呼び出すうちに、状態が変わっていく（キャッシュ、キューなど）
+- 順序、タイミング、正規化に規則がある
 
 残りは、不具合が起きたときの影響が大きい所を優先する、という趣旨のものなので省きます[^impact]。
 
-この記事の後半では、こうした形の対象に実際に当ててみた例を書きます。
+この記事の後半では、このうち 2 つについて、実際に当ててみた例を書きます。1 つ目の傾向については、たまたま手元にちょうどよい題材がありませんでした。
 
-- **何度も呼び出すうちに変わっていく状態**
+- **何度も呼び出すうちに、状態が変わっていく**
   - 将棋の盤編集・棋譜再生を兼ねた画面で、指した手順を進めたり戻したりする部分（2 つ目の題材）
-- **順序、タイミング、正規化の規則**
+- **順序、タイミング、正規化に規則がある**
   - 端末とサーバの記録の同期と、保存した履歴の読み直し（1 つ目の題材）
 
-対象の性質とは別に、効く作業も 1 つ書かれています。Oracle があれば、約束の裏にある仕組み（より速いアルゴリズム、別のデータ構造など）を、約束が保たれているかを確かめながら差し替えられます[^replace]。
+対象の性質とは別に、oracle を用意しておくと進めやすくなる作業も 1 つ書かれています。実装の差し替えです。Oracle があれば、law を守っているか検査しながら、コードの中身を差し替えられます（より速いアルゴリズムや、別のデータ構造にするなど）[^replace]。
 
 ## 実際に適応し易いと感じた箇所
 
@@ -126,7 +130,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 @[html-embed](figures/tanstack-oracles-personal-app/mechanisms.html)
 
-| Oracles の仕組み | 元になっている手法 | 関係する条件 |
+| Oracles の仕組み | 対応するテスト手法 | 関係する条件 |
 |---|---|---|
 | law を文にする | （手法ではなく、人の作業） | 1. law を短く言える |
 | model が答えを出し、本番と比べる | モデルベーステスト | 1. law の外の要求でコードが複雑 |
@@ -161,9 +165,13 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
   - 公式の言う「内部の補助関数」ではありません。当てはまるのは、「law がコードの言い直しになる」の部分です
 :::
 
+[^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
+[^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
+[^memory]: "The decisions you capture become executable memory for the next agent." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L10-L11)
 [^compare]: "The oracle gives the same generated changes to the model and to the real code, and compares what a user would see after each one." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L27-L29)
 [^faults]: "Independent models judge the behavior, and deliberately introduced faults test whether the checks notice failures." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L9-L10)
 [^roles]: "You decide the rules; the agent builds checks that explore generated inputs and sequences of operations." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L8-L9)
+[^oracle-term]: "The parts that judge production behavior: law, histories, model, driver, and check." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L25)
 [^combine]: "It combines property-based testing, model-based testing, fuzzing and mutation testing." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L7-L8)
 [^criterion]: "Look for behavior that is easy to break, and whose right answer is simpler to state than the code that produces it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L261-L262)
 [^law]: "law: A promised behavior, stated so that a reader could predict an observation without reading production." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L11)
