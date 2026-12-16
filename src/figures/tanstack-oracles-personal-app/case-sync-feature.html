@@ -1,0 +1,116 @@
+<div class="slide">
+  <h2>題材 1-2: コンテンツの発見記録の同期</h2>
+  <p class="note">ランダムコンテンツを見つけると、名前・シード値・日時を記録する。日時不明は、この記録機能ができる前の発見</p>
+  <div class="cols">
+    <section class="panel p1">
+      <h3>こんな機能</h3>
+      <p class="lead">見つけた記録を、<wbr>どの端末でも見られる</p>
+      <div class="from">
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 A</b><dl class="rec old"><div><dt>名前</dt><dd>ア</dd></div><div><dt>シード</dt><dd>12</dd></div><div><dt>日時</dt><dd>1 月</dd></div></dl><em>発見を記録</em></div>
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 B</b><dl class="rec"><div><dt>名前</dt><dd>イ</dd></div><div><dt>シード</dt><dd>48</dd></div><div><dt>日時</dt><dd>2 月</dd></div></dl><em>発見を記録</em></div>
+      </div>
+      <p class="arrow"><i>↓</i>ログインで同期</p>
+      <div class="box state"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>サーバ</b><span class="chips"><span class="chip old">ア: 12</span><span class="chip">イ: 48</span></span></div>
+      <p class="arrow"><i>↓</i>各端末へ反映</p>
+      <div class="box out"><svg class="screen" viewBox="0 0 90 52" aria-hidden="true"><rect x="28" y="2" width="34" height="48" rx="6"/><path class="soft" d="M42 45h6"/><rect class="now" x="33" y="7" width="24" height="15" rx="4"/><text class="on" x="45" y="18.5">ア</text><rect class="new" x="33" y="25" width="24" height="15" rx="4"/><text class="" x="45" y="36.5">イ</text></svg><strong>アもイも見られる</strong></div>
+    </section>
+    <div class="change"><b>同じ名前を <wbr>2&nbsp;台で発見</b><i>→</i><span>残す記録の<wbr>決まりが<wbr>無かった</span></div>
+    <section class="panel p2">
+      <h3>こんなバグ</h3>
+      <p class="lead">後から同期した記録は、<wbr>古くても消える</p>
+      <div class="from">
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 A</b><dl class="rec old"><div><dt>名前</dt><dd>ア</dd></div><div><dt>シード</dt><dd>12</dd></div><div><dt>日時</dt><dd>不明</dd></div></dl><em>② 後で同期</em></div>
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 B</b><dl class="rec"><div><dt>名前</dt><dd>ア</dd></div><div><dt>シード</dt><dd>48</dd></div><div><dt>日時</dt><dd>2 月</dd></div></dl><em>① 先に同期</em></div>
+      </div>
+      <p class="arrow"><svg class="ng" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 8 8 8M16 8l-8 8"/></svg>先に届いた方を残す</p>
+      <div class="box state"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>サーバ</b><span class="chips"><span class="chip">ア: 48</span></span></div>
+      <p class="arrow"><i>↓</i>端末 A へ反映</p>
+      <div class="box out"><svg class="screen" viewBox="0 0 90 52" aria-hidden="true"><rect x="28" y="2" width="34" height="48" rx="6"/><path class="soft" d="M42 45h6"/><rect class="new" x="33" y="16" width="24" height="15" rx="4"/><text class="" x="45" y="27.5">48</text></svg><strong>12 の記録が消える</strong></div>
+    </section>
+  </div>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; --wbg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; --wbg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide table { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .cols { display:grid; grid-template-columns:1fr 76px 1fr; gap:8px; }
+  .change { align-self:center; text-align:center; font-size:12px; word-break:keep-all; overflow-wrap:anywhere; }
+  .change b, .change i, .change span { display:block; }
+  .change i { font-style:normal; font-size:30px; line-height:1.1; color:var(--w); }
+  .panel { --c:var(--a); min-width:0; background:var(--abg); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; text-align:center; }
+  .p2 { --c:var(--w); background:var(--wbg); }
+  h3 { font-size:15px; color:var(--c); }
+  .slide .lead { font-size:13px; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
+  .from { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 6px; font-size:13px; min-width:0; }
+  small { font-size:12px; color:var(--mute); }
+  .slide svg { fill:none; stroke:var(--a); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .ic { width:18px; height:18px; vertical-align:-4px; margin-right:4px; }
+  .ic .dot { fill:var(--a); stroke:none; }
+  .pic { display:block; width:108px; height:26px; margin:5px auto 2px; max-width:100%; }
+  .slide svg .none { stroke:var(--mute); stroke-width:1.5; stroke-dasharray:3 3; }
+  .slide svg .soft { stroke:var(--mute); }
+  .slide svg .now { fill:var(--a); }
+  .slide svg text { fill:var(--text); stroke:none; font-size:13px; font-weight:700; text-anchor:middle; }
+  .slide svg .on { fill:var(--bg); }
+  .slide svg .big { font-size:16px; }
+  .slide .arrow { height:22px; white-space:nowrap; font-size:12px; font-weight:700; color:var(--c); line-height:1.2; }
+  .arrow i { font-style:normal; font-size:18px; margin-right:4px; vertical-align:-1px; }
+  .slide .ng { width:18px; height:18px; margin-right:5px; vertical-align:-4px; fill:var(--w); stroke:var(--w); }
+  .slide .ng path { stroke:var(--bg); stroke-width:2.5; }
+  .note { font-size:12px; color:var(--mute); }
+  .seed { display:block; width:40px; margin:4px auto 2px; border:2px solid var(--a); border-radius:6px; font-size:14px; font-weight:700; line-height:22px; }
+  .state .seed { display:inline-block; margin:0; }
+  .state b { white-space:nowrap; }
+  .old { background:var(--a); color:var(--bg); }
+  .box small { display:block; }
+  .state small { display:inline; }
+  em { display:block; font-size:12px; font-style:normal; font-weight:700; color:var(--c); }
+  .slide svg .new { fill:none; stroke:var(--a); }
+  .rec { margin:4px auto 3px; padding:2px 6px; max-width:120px; border:2px solid var(--a); border-radius:6px; font-size:12px; line-height:1.4; }
+  .rec div { display:flex; justify-content:space-between; white-space:nowrap; }
+  .rec dt, .rec dd { margin:0; }
+  .rec dd { font-weight:700; }
+  .change b { word-break:keep-all; }
+  .chips { display:flex; gap:6px; }
+  .chip { border:2px solid var(--a); border-radius:6px; padding:0 8px; font-size:13px; font-weight:700; line-height:22px; white-space:nowrap; }
+  .chip.old { background:var(--a); color:var(--bg); }
+  .state, .out { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .state small { margin-right:6px; }
+  .slide code { display:inline-block; white-space:nowrap; padding:2px 8px; border-radius:5px; border:1.5px solid var(--c); background:none; color:var(--c);
+                font:700 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .p2 code { border-style:dashed; }
+  .screen { flex:none; width:90px; height:52px; }
+  .p2 .out { border:2px solid var(--w); }
+  .slide .p2 .screen, .slide .p2 .loop { stroke:var(--w); }
+  .out b, .out strong { display:block; }
+  .out strong { color:var(--c); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .cols { grid-template-columns:1fr 1fr; gap:6px 8px; }
+    .change { grid-column:1 / -1; order:-1; border:1px solid var(--line); border-radius:6px; padding:2px 4px; }
+    .change b, .change i, .change span { display:inline; }
+    .change i { font-size:14px; margin:0 5px; }
+    .panel { padding:8px 6px; gap:4px; }
+    h3 { font-size:14px; }
+    .slide .lead { font-size:12px; min-height:34px; }
+    .from { gap:4px; }
+    .box { font-size:12px; padding:5px 2px; }
+    .pic { margin:3px auto 1px; height:22px; }
+    .out { flex-direction:column; gap:2px; }
+    .state { flex-direction:column; gap:3px; }
+    .rec { padding:1px 3px; margin:3px 0 2px; }
+    .chip { padding:0 6px; font-size:12px; line-height:20px; }
+    .state small { margin-right:3px; }
+    .seed { width:32px; }
+    .ic { width:15px; height:15px; margin-right:2px; }
+    .slide code { padding:1px 4px; font-size:12px; }
+    .screen { width:72px; height:42px; }
+    .out b, .wide { display:none; }
+  }
+</style>

@@ -146,21 +146,26 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 修正前のコードから、該当する部分を抜き出すと次のとおりです。
 
 ```ts
-// historyData: { seeds: number[]; currentIndex: number }
-// sharedSeed: number | null（シェアされた URL のシード値）
+// これまでに表示したシード値の記録。空のときは { seeds: [], currentIndex: -1 }
+const [historyData, setHistoryData] = useState<{ seeds: number[]; currentIndex: number }>(/* 略 */)
+// シェアされた URL のシード値。無いときは null
+const [sharedSeed, setSharedSeed] = useState<number | null>(/* 略 */)
+
+// 表示するシード値。型は number だが、記録が空で URL にも無いと undefined になる
 const currentSeed = sharedSeed ?? historyData.seeds[historyData.currentIndex]
-//    ^ 型は number。記録が空だと seeds は []、currentIndex は -1 なので、実際の値は undefined
 ```
 
-TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。そのため、型チェックをすり抜けていました。
+`currentSeed` は型の上では `number` なので、型チェックでは見つかりませんでした。
 
 :::message
-`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。`strict` には含まれないので、別に指定が必要です。
+**型チェックをすり抜けた理由**
 
-このアプリは Vite の `react-ts` の雛形から始めましたが、雛形にはこの設定が入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
+TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。
 
-ただ、型で分かるのは `undefined` になりうることまでです。そのとき何を表示すべきかは、law として決める必要がありました。
+この設定は `strict` には含まれないので、別に指定が必要です。このアプリは Vite の `react-ts` の雛形から始めましたが、雛形には入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
 :::
+
+仮に型チェックで気づけたとしても、分かるのは `undefined` になりうることまでです。そのとき何を表示すべきかは、law として決める必要がありました。
 
 直した後に、「表示するコンテンツは必ず 1 つに決まる」を law にして、起動時の状態と操作の列を生成する検査を用意しました。
 
@@ -175,11 +180,15 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 Gap check では、どの操作からも届かない処理も見つかり、消しました。
 
-#### 端末とサーバの記録の同期
+#### コンテンツの発見記録を同期する
 
 @[html-embed](figures/tanstack-oracles-personal-app/case-sync.html)
 
-Law を書こうとして、「同じ名前の記録が両方にあるとき、どちらを残すか」をどこにも決めていなかったことに気づきました。
+題材 1-1 と同じアプリです。ランダムコンテンツには名前が付いていて、どの名前をいつ見つけたかを、発見記録として残しています。1 件の発見記録は、名前、初めて見つけたときのシード値、日時の 3 つです。ログインすると、発見記録を端末とサーバの間で同期します。
+
+Law を書こうとして、「同じ名前の発見記録が両方にあるとき、どちらを残すか」をどこにも決めていなかったことに気づきました。
+
+@[html-embed](figures/tanstack-oracles-personal-app/case-sync-law.html)
 
 - **両方に日時があるとき**: 「先に同期した記録を残す」と決めました。これまでの動きを、law として明記した形です。先に見つけた記録を残すのが理想ですが、そこまでは実装しないことにしました
 - **片方の日時が分からないとき**: 日時が分からない記録を残すと決め、コードを直しました。日時が分からないのは、記録の機能を作る前の履歴から復元したものなので、いちばん古いとみなせるためです

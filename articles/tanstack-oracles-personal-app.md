@@ -666,21 +666,26 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 修正前のコードから、該当する部分を抜き出すと次のとおりです。
 
 ```ts
-// historyData: { seeds: number[]; currentIndex: number }
-// sharedSeed: number | null（シェアされた URL のシード値）
+// これまでに表示したシード値の記録。空のときは { seeds: [], currentIndex: -1 }
+const [historyData, setHistoryData] = useState<{ seeds: number[]; currentIndex: number }>(/* 略 */)
+// シェアされた URL のシード値。無いときは null
+const [sharedSeed, setSharedSeed] = useState<number | null>(/* 略 */)
+
+// 表示するシード値。型は number だが、記録が空で URL にも無いと undefined になる
 const currentSeed = sharedSeed ?? historyData.seeds[historyData.currentIndex]
-//    ^ 型は number。記録が空だと seeds は []、currentIndex は -1 なので、実際の値は undefined
 ```
 
-TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。そのため、型チェックをすり抜けていました。
+`currentSeed` は型の上では `number` なので、型チェックでは見つかりませんでした。
 
 :::message
-`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。`strict` には含まれないので、別に指定が必要です。
+**型チェックをすり抜けた理由**
 
-このアプリは Vite の `react-ts` の雛形から始めましたが、雛形にはこの設定が入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
+TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。
 
-ただ、型で分かるのは `undefined` になりうることまでです。そのとき何を表示すべきかは、law として決める必要がありました。
+この設定は `strict` には含まれないので、別に指定が必要です。このアプリは Vite の `react-ts` の雛形から始めましたが、雛形には入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
 :::
+
+仮に型チェックで気づけたとしても、分かるのは `undefined` になりうることまでです。そのとき何を表示すべきかは、law として決める必要がありました。
 
 直した後に、「表示するコンテンツは必ず 1 つに決まる」を law にして、起動時の状態と操作の列を生成する検査を用意しました。
 
@@ -733,28 +738,132 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 Gap check では、どの操作からも届かない処理も見つかり、消しました。
 
-#### 端末とサーバの記録の同期
+#### コンテンツの発見記録を同期する
 
 ```html-embed
 <div class="slide">
-  <h2>題材 1-2: 端末とサーバの記録の同期</h2>
-  <div class="scene">
-    <p class="lead">2 台の端末が、同じ名前のものを<wbr>別々の日に見つけていた</p>
-    <div class="flow">
-      <div class="box"><b>端末 A</b><small>1 月に<wbr>発見</small></div>
-      <div class="arrow"><i>→</i>②<wbr> 後で<br>同期</div>
-      <div class="box bad"><b>サーバ</b><strong>どちらの<wbr>記録を<br>残す？</strong></div>
-      <div class="arrow"><i>←</i>①<wbr> 先に<br>同期</div>
-      <div class="box"><b>端末 B</b><small>2 月に<wbr>発見</small></div>
-    </div>
+  <h2>題材 1-2: コンテンツの発見記録の同期</h2>
+  <p class="note">同じ名前のランダムコンテンツを 2 台で発見した場合。数字はシード値、日時不明は記録機能ができる前の発見</p>
+  <div class="cols">
+    <section class="panel p1">
+      <h3>本来の動作</h3>
+      <p class="lead">日時不明の記録が、<wbr>同期の順によらず残る</p>
+      <div class="from">
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 A</b><span class="seed old">12</span><small>日時不明</small><em>② 後で同期</em></div>
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 B</b><span class="seed">48</span><small>2 月に発見</small><em>① 先に同期</em></div>
+      </div>
+      <p class="arrow"><i>↓</i>日時不明の方を残す</p>
+      <div class="box state"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>サーバ</b><span><small>残る発見記録</small><span class="seed old">12</span></span></div>
+      <p class="arrow"><i>↓</i>端末へ反映</p>
+      <div class="box out"><svg class="screen" viewBox="0 0 90 52" aria-hidden="true"><rect x="28" y="2" width="34" height="48" rx="6"/><path class="soft" d="M42 45h6"/><rect class="now" x="33" y="11" width="24" height="24" rx="5"/><text class="on" x="45" y="27.5">12</text></svg><span><b>端末 A</b><strong>12 の発見記録が残る</strong></span></div>
+    </section>
+    <div class="change"><b>決まりの<wbr>抜け</b><i>→</i><span>日時不明の<wbr>記録の扱いが<wbr>未定だった</span></div>
+    <section class="panel p2">
+      <h3>問題が起きたとき</h3>
+      <p class="lead">日時不明の記録が、<wbr>後から同期すると消える</p>
+      <div class="from">
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 A</b><span class="seed old">12</span><small>日時不明</small><em>② 後で同期</em></div>
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>端末 B</b><span class="seed">48</span><small>2 月に発見</small><em>① 先に同期</em></div>
+      </div>
+      <p class="arrow"><svg class="ng" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 8 8 8M16 8l-8 8"/></svg>先に届いた方を残す</p>
+      <div class="box state"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>サーバ</b><span><small>残る発見記録</small><span class="seed">48</span></span></div>
+      <p class="arrow"><i>↓</i>端末へ反映</p>
+      <div class="box out"><svg class="screen" viewBox="0 0 90 52" aria-hidden="true"><rect x="28" y="2" width="34" height="48" rx="6"/><path class="soft" d="M42 45h6"/><rect class="new" x="33" y="11" width="24" height="24" rx="5"/><text class="" x="45" y="27.5">48</text></svg><span><b>端末 A</b><strong>12 の発見記録が消える</strong></span></div>
+    </section>
   </div>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; --wbg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; --wbg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide table { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .cols { display:grid; grid-template-columns:1fr 76px 1fr; gap:8px; }
+  .change { align-self:center; text-align:center; font-size:12px; word-break:keep-all; overflow-wrap:anywhere; }
+  .change b, .change i, .change span { display:block; }
+  .change i { font-style:normal; font-size:30px; line-height:1.1; color:var(--w); }
+  .panel { --c:var(--a); min-width:0; background:var(--abg); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; text-align:center; }
+  .p2 { --c:var(--w); background:var(--wbg); }
+  h3 { font-size:15px; color:var(--c); }
+  .slide .lead { font-size:13px; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
+  .from { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 6px; font-size:13px; min-width:0; }
+  small { font-size:12px; color:var(--mute); }
+  .slide svg { fill:none; stroke:var(--a); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .ic { width:18px; height:18px; vertical-align:-4px; margin-right:4px; }
+  .ic .dot { fill:var(--a); stroke:none; }
+  .pic { display:block; width:108px; height:26px; margin:5px auto 2px; max-width:100%; }
+  .slide svg .none { stroke:var(--mute); stroke-width:1.5; stroke-dasharray:3 3; }
+  .slide svg .soft { stroke:var(--mute); }
+  .slide svg .now { fill:var(--a); }
+  .slide svg text { fill:var(--text); stroke:none; font-size:13px; font-weight:700; text-anchor:middle; }
+  .slide svg .on { fill:var(--bg); }
+  .slide svg .big { font-size:16px; }
+  .slide .arrow { height:22px; white-space:nowrap; font-size:12px; font-weight:700; color:var(--c); line-height:1.2; }
+  .arrow i { font-style:normal; font-size:18px; margin-right:4px; vertical-align:-1px; }
+  .slide .ng { width:18px; height:18px; margin-right:5px; vertical-align:-4px; fill:var(--w); stroke:var(--w); }
+  .slide .ng path { stroke:var(--bg); stroke-width:2.5; }
+  .note { font-size:12px; color:var(--mute); }
+  .seed { display:block; width:40px; margin:4px auto 2px; border:2px solid var(--a); border-radius:6px; font-size:14px; font-weight:700; line-height:22px; }
+  .state .seed { display:inline-block; margin:0; }
+  .state b { white-space:nowrap; }
+  .old { background:var(--a); color:var(--bg); }
+  .box small { display:block; }
+  .state small { display:inline; }
+  em { display:block; font-size:12px; font-style:normal; font-weight:700; color:var(--c); }
+  .slide svg .new { fill:none; stroke:var(--a); }
+  .state, .out { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .state small { margin-right:6px; }
+  .slide code { display:inline-block; white-space:nowrap; padding:2px 8px; border-radius:5px; border:1.5px solid var(--c); background:none; color:var(--c);
+                font:700 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .p2 code { border-style:dashed; }
+  .screen { flex:none; width:90px; height:52px; }
+  .p2 .out { border:2px solid var(--w); }
+  .slide .p2 .screen, .slide .p2 .loop { stroke:var(--w); }
+  .out b, .out strong { display:block; }
+  .out strong { color:var(--c); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .cols { grid-template-columns:1fr 1fr; gap:6px 8px; }
+    .change { grid-column:1 / -1; order:-1; border:1px solid var(--line); border-radius:6px; padding:2px 4px; }
+    .change b, .change i, .change span { display:inline; }
+    .change i { font-size:14px; margin:0 5px; }
+    .panel { padding:8px 6px; gap:4px; }
+    h3 { font-size:14px; }
+    .slide .lead { font-size:12px; min-height:34px; }
+    .from { gap:4px; }
+    .box { font-size:12px; padding:5px 2px; }
+    .pic { margin:3px auto 1px; height:22px; }
+    .out { flex-direction:column; gap:2px; }
+    .state { gap:6px; }
+    .state small { margin-right:3px; }
+    .seed { width:32px; }
+    .ic { width:15px; height:15px; margin-right:2px; }
+    .slide code { padding:1px 4px; font-size:12px; }
+    .screen { width:72px; height:42px; }
+    .out b, .wide { display:none; }
+  }
+</style>
+```
+
+題材 1-1 と同じアプリです。ランダムコンテンツには名前が付いていて、どの名前をいつ見つけたかを、発見記録として残しています。1 件の発見記録は、名前、初めて見つけたときのシード値、日時の 3 つです。ログインすると、発見記録を端末とサーバの間で同期します。
+
+Law を書こうとして、「同じ名前の発見記録が両方にあるとき、どちらを残すか」をどこにも決めていなかったことに気づきました。
+
+```html-embed
+<div class="slide">
+  <h2>題材 1-2: 発見記録の残し方</h2>
   <table>
     <thead><tr><th>決まって<wbr>いなかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
     <tbody>
-      <tr><td>両方に<wbr>日時があるとき、<wbr>どちらを残すか</td><td>先に同期した<wbr>記録を残す</td><td><span class="tag keep">そのまま</span></td></tr>
       <tr><td>片方の日時が<wbr>分からないとき、<wbr>どちらを残すか</td><td>日時が分からない<wbr>記録を、いちばん<wbr>古いとみなして<wbr>残す</td><td><span class="tag">修正</span></td></tr>
+      <tr><td>両方に<wbr>日時があるとき、<wbr>どちらを残すか</td><td>先に同期した<wbr>記録を残す</td><td><span class="tag keep">そのまま</span></td></tr>
     </tbody>
   </table>
+
 </div>
 <style>
   html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; }
@@ -762,19 +871,8 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
   body { margin:0; background:var(--bg); }
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
-  .slide h2, .slide p, .slide table { margin:0; }
+  .slide h2, .slide h3, .slide p, .slide table { margin:0; padding:0; }
   h2 { font-size:20px; letter-spacing:.02em; }
-  .scene { background:var(--abg); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; }
-  .lead { font-size:14px; font-weight:700; text-align:center; }
-  .lead, .flow, .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
-  .flow { display:flex; align-items:center; justify-content:center; gap:10px; text-align:center; font-size:13px; }
-  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
-  .box b, .box small { display:block; }
-  small { font-size:12px; color:var(--mute); }
-  .arrow { font-size:12px; color:var(--a); font-weight:700; }
-  .arrow i { display:block; font-style:normal; font-size:22px; line-height:1; }
-  .bad { border:2px solid var(--w); }
-  .bad strong { color:var(--w); }
   .slide table { display:table; width:100%; border-collapse:collapse; font-size:13px; }
   .slide th { font-size:12px; font-weight:400; color:var(--mute); text-align:left; padding:0 8px 4px; border:0; background:none; }
   .slide td { border:0; border-top:1px solid var(--line); padding:8px; vertical-align:middle; background:none; }
@@ -782,13 +880,11 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
   .slide td:last-child, .slide th:last-child { white-space:nowrap; text-align:center; }
   .tag { display:inline-block; min-width:56px; padding:2px 6px; border-radius:6px; background:var(--abg); color:var(--a); font-size:12px; font-weight:700; }
   .keep { background:none; border:1px solid var(--line); color:var(--mute); }
+  .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
+  .slide td.none { font-weight:400; color:var(--mute); }
   @media (max-width:640px) {
     .slide { padding:8px; gap:8px; }
     h2 { font-size:16px; }
-    .scene { padding:8px 6px; gap:8px; }
-    .lead { font-size:13px; }
-    .flow { gap:5px; font-size:12px; }
-    .box { padding:6px; }
     .slide table { font-size:12px; }
     .slide td { padding:6px 4px; }
     .slide th { padding:0 4px 4px; }
@@ -796,8 +892,6 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
   }
 </style>
 ```
-
-Law を書こうとして、「同じ名前の記録が両方にあるとき、どちらを残すか」をどこにも決めていなかったことに気づきました。
 
 - **両方に日時があるとき**: 「先に同期した記録を残す」と決めました。これまでの動きを、law として明記した形です。先に見つけた記録を残すのが理想ですが、そこまでは実装しないことにしました
 - **片方の日時が分からないとき**: 日時が分からない記録を残すと決め、コードを直しました。日時が分からないのは、記録の機能を作る前の履歴から復元したものなので、いちばん古いとみなせるためです
@@ -1077,4 +1171,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:e83fdba1461a9a97ab7522f21c97166ff226b5b229f2fbada01261c7adfcbb9f（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:537b70d71d26c9830110746855a9cacb7aad38a566588671ea19c8abf171d0ac（直接編集しない） -->
