@@ -525,7 +525,7 @@ Model は law から作ります。Law の 1 文が、model の規則 1 つに�
 本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。Model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
 
 #### フレームワークやデータ保存先の作法に合わせている
-実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際の考慮漏れやバグが発見できました。
+実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際に考慮漏れがあり、本番で不具合が起きていました。
 
 Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
 
@@ -551,6 +551,332 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
+
+## 当ててみて見つかったこと
+
+ここからは、個人開発の Web アプリ 2 つに当ててみた例です。
+
+### 1 つ目の題材: 複数の場所に分かれた状態
+
+表示に使う状態が、localStorage、URL、React の state、サーバの DB に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
+それぞれのデータが欠けていたり、食い違ったりしたときにどうするかが、決まりきっていませんでした。
+
+#### 起動時に表示するコンテンツを決める
+
+```html-embed
+<div class="slide">
+  <h2>題材 1-1: 起動時のコンテンツの決定</h2>
+  <div class="cols">
+    <section class="panel p1">
+      <h3>本来の動作</h3>
+      <p class="lead">シード値から、ランダム<wbr>コンテンツが 1&nbsp;つ決まる</p>
+      <div class="from">
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>localStorage</b><svg class="pic" viewBox="0 0 100 24" aria-hidden="true"><rect x="2" y="2" width="28" height="20" rx="4"/><rect x="36" y="2" width="28" height="20" rx="4"/><rect class="now" x="70" y="2" width="28" height="20" rx="4"/><text x="16" y="16.5">12</text><text x="50" y="16.5">31</text><text class="on" x="84" y="16.5">48</text></svg><small>シード値の記録</small></div>
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>URL</b><svg class="pic" viewBox="0 0 100 24" aria-hidden="true"><rect x="1" y="1" width="98" height="22" rx="11"/><path class="soft" d="M12 12h34M51 16l4-8"/><rect class="now" x="61" y="4" width="28" height="16" rx="3"/><text class="on" x="75" y="16.5">48</text></svg><small>現在のシード値</small></div>
+      </div>
+      <p class="arrow"><i>↓</i>シード値を決める</p>
+      <div class="box state"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="dot" cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10.5" ry="4"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(120 12 12)"/></svg>React の state</b><span><small>シード値</small><code>48</code></span></div>
+      <p class="arrow"><i>↓</i>コンテンツを生成</p>
+      <div class="box out"><svg class="screen" viewBox="0 0 90 52" aria-hidden="true"><rect x="2" y="2" width="86" height="48" rx="6"/><path class="soft" d="M2 12h86M8 7h.01M14 7h.01M20 7h.01"/><rect class="now" x="30" y="18" width="30" height="26" rx="5"/><text class="on big" x="45" y="36.5">48</text></svg><span><b>画面</b><strong>コンテンツを表示</strong></span></div>
+    </section>
+    <div class="change"><b>シェア機能の<wbr>変更</b><i>→</i><span>空の記録が<wbr>残る場合が<wbr>生じた</span></div>
+    <section class="panel p2">
+      <h3>問題が起きたとき</h3>
+      <p class="lead">シード値がどこにも無く、<wbr>コンテンツが決まらない</p>
+      <div class="from">
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>localStorage</b><svg class="pic" viewBox="0 0 100 24" aria-hidden="true"><g class="none"><rect x="2" y="2" width="28" height="20" rx="4"/><rect x="36" y="2" width="28" height="20" rx="4"/><rect x="70" y="2" width="28" height="20" rx="4"/></g></svg><small>記録が空</small></div>
+        <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>URL</b><svg class="pic" viewBox="0 0 100 24" aria-hidden="true"><rect x="1" y="1" width="98" height="22" rx="11"/><path class="soft" d="M12 12h34M51 16l4-8"/><rect class="none" x="61" y="5" width="28" height="14" rx="3"/></svg><small>シード値が無い</small></div>
+      </div>
+      <p class="arrow"><svg class="ng" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 8 8 8M16 8l-8 8"/></svg>シード値が決まらない</p>
+      <div class="box state"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="dot" cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10.5" ry="4"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(120 12 12)"/></svg>React の state</b><span><small>シード値</small><code>undefined</code></span></div>
+      <p class="arrow"><i>↓</i>型チェックをすり抜け<span class="wide">、生成へ</span></p>
+      <div class="box out"><svg class="screen" viewBox="0 0 90 52" aria-hidden="true"><rect x="2" y="2" width="86" height="48" rx="6"/><path class="soft" d="M2 12h86M8 7h.01M14 7h.01M20 7h.01"/><g class="loop"><path d="M35 31a10 10 0 0 1 17.5-6.6M55 31a10 10 0 0 1-17.5 6.6"/><path d="M53.5 18.5v6.5h-6.5M36.5 43.5v-6.5h6.5"/></g></svg><span><b>画面</b><strong>無限ループで固まる</strong></span></div>
+    </section>
+  </div>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; --wbg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; --wbg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide table { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .cols { display:grid; grid-template-columns:1fr 76px 1fr; gap:8px; }
+  .change { align-self:center; text-align:center; font-size:12px; word-break:keep-all; overflow-wrap:anywhere; }
+  .change b, .change i, .change span { display:block; }
+  .change i { font-style:normal; font-size:30px; line-height:1.1; color:var(--w); }
+  .panel { --c:var(--a); min-width:0; background:var(--abg); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; text-align:center; }
+  .p2 { --c:var(--w); background:var(--wbg); }
+  h3 { font-size:15px; color:var(--c); }
+  .slide .lead { font-size:13px; font-weight:700; word-break:keep-all; overflow-wrap:anywhere; }
+  .from { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 6px; font-size:13px; min-width:0; }
+  small { font-size:12px; color:var(--mute); }
+  .slide svg { fill:none; stroke:var(--a); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .ic { width:18px; height:18px; vertical-align:-4px; margin-right:4px; }
+  .ic .dot { fill:var(--a); stroke:none; }
+  .pic { display:block; width:108px; height:26px; margin:5px auto 2px; max-width:100%; }
+  .slide svg .none { stroke:var(--mute); stroke-width:1.5; stroke-dasharray:3 3; }
+  .slide svg .soft { stroke:var(--mute); }
+  .slide svg .now { fill:var(--a); }
+  .slide svg text { fill:var(--text); stroke:none; font-size:13px; font-weight:700; text-anchor:middle; }
+  .slide svg .on { fill:var(--bg); }
+  .slide svg .big { font-size:16px; }
+  .slide .arrow { height:22px; white-space:nowrap; font-size:12px; font-weight:700; color:var(--c); line-height:1.2; }
+  .arrow i { font-style:normal; font-size:18px; margin-right:4px; vertical-align:-1px; }
+  .slide .ng { width:18px; height:18px; margin-right:5px; vertical-align:-4px; fill:var(--w); stroke:var(--w); }
+  .slide .ng path { stroke:var(--bg); stroke-width:2.5; }
+  .state, .out { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .state small { margin-right:6px; }
+  .slide code { display:inline-block; white-space:nowrap; padding:2px 8px; border-radius:5px; border:1.5px solid var(--c); background:none; color:var(--c);
+                font:700 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .p2 code { border-style:dashed; }
+  .screen { flex:none; width:90px; height:52px; }
+  .p2 .out { border:2px solid var(--w); }
+  .slide .p2 .screen, .slide .p2 .loop { stroke:var(--w); }
+  .out b, .out strong { display:block; }
+  .out strong { color:var(--c); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .cols { grid-template-columns:1fr 1fr; gap:6px 8px; }
+    .change { grid-column:1 / -1; order:-1; border:1px solid var(--line); border-radius:6px; padding:2px 4px; }
+    .change b, .change i, .change span { display:inline; }
+    .change i { font-size:14px; margin:0 5px; }
+    .panel { padding:8px 6px; gap:4px; }
+    h3 { font-size:14px; }
+    .slide .lead { font-size:12px; min-height:34px; }
+    .from { grid-template-columns:1fr; gap:4px; }
+    .box { font-size:12px; padding:3px 4px; }
+    .pic { margin:3px auto 1px; height:22px; }
+    .state, .out { flex-direction:column; gap:2px; }
+    .state small { display:block; margin:0; }
+    .slide code { padding:1px 4px; font-size:12px; }
+    .screen { width:72px; height:42px; }
+    .out b, .wide { display:none; }
+  }
+</style>
+```
+
+シード値からランダムなコンテンツを生成して、画面に 1 つずつ表示するアプリです。同じシード値からは、いつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
+
+起動時は、この 2 つから表示するシード値を決めます。記録が空で URL にもシード値が無いと、表示するシード値が `undefined` になり、それを受け取った生成処理が無限ループになっていました。単純なテストケースの漏れですが、当時はこの組み合わせを思い付けていませんでした。この組み合わせは最初からあったのではなく、シェア機能を変えたときに生まれ、約 10 か月気づかないままでした。
+
+修正前のコードから、該当する部分を抜き出すと次のとおりです。
+
+```ts
+// historyData: { seeds: number[]; currentIndex: number }
+// sharedSeed: number | null（シェアされた URL のシード値）
+const currentSeed = sharedSeed ?? historyData.seeds[historyData.currentIndex]
+//    ^ 型は number。記録が空だと seeds は []、currentIndex は -1 なので、実際の値は undefined
+```
+
+TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。そのため、型チェックをすり抜けていました。
+
+:::message
+`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。`strict` には含まれないので、別に指定が必要です。
+
+このアプリは Vite の `react-ts` の雛形から始めましたが、雛形にはこの設定が入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
+
+ただ、型で分かるのは `undefined` になりうることまでです。そのとき何を表示すべきかは、law として決める必要がありました。
+:::
+
+直した後に、「表示するコンテンツは必ず 1 つに決まる」を law にして、起動時の状態と操作の列を生成する検査を用意しました。
+
+```html-embed
+<div class="slide">
+  <h2>題材 1-1 で見つかったこと</h2>
+  <table>
+    <thead><tr><th>見つかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
+    <tbody>
+      <tr><td>表示する<wbr>コンテンツが<wbr>決まらず、<wbr>画面が固まる</td><td>どの状態から<wbr>始めても、<wbr>表示する<wbr>コンテンツは<wbr>必ず <wbr>1&nbsp;つに<wbr>決まる</td><td><span class="tag">修正</span></td></tr>
+      <tr><td>どの操作からも<wbr>届かない<wbr>処理がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
+    </tbody>
+  </table>
+
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide table { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .slide table { display:table; width:100%; border-collapse:collapse; font-size:13px; }
+  .slide th { font-size:12px; font-weight:400; color:var(--mute); text-align:left; padding:0 8px 4px; border:0; background:none; }
+  .slide td { border:0; border-top:1px solid var(--line); padding:8px; vertical-align:middle; background:none; }
+  .slide td:nth-child(2) { font-weight:700; }
+  .slide td:last-child, .slide th:last-child { white-space:nowrap; text-align:center; }
+  .tag { display:inline-block; min-width:56px; padding:2px 6px; border-radius:6px; background:var(--abg); color:var(--a); font-size:12px; font-weight:700; }
+  .keep { background:none; border:1px solid var(--line); color:var(--mute); }
+  .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
+  .slide td.none { font-weight:400; color:var(--mute); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .slide table { font-size:12px; }
+    .slide td { padding:6px 4px; }
+    .slide th { padding:0 4px 4px; }
+    .tag { min-width:48px; padding:2px 3px; }
+  }
+</style>
+```
+
+そのうえで、起動時の修正だけを元に戻して試した結果が次のとおりです。
+
+- **ランダムに生成した入力だけの場合**: 100 件ずつの検査を、乱数を変えて 40 回走らせると、13 回で law 違反を検出しました。1 回あたり約 3 割なので、10 回走らせれば、一度も検出できない確率は約 2% まで下がる計算です
+- **この組み合わせを、必ず試す入力として登録した場合**: 毎回検出できます。再発を防ぐため、今はこちらも入れています
+
+人が「記録が空で、URL にもシード値が無い場合」を思い付いていなくても、law と生成の範囲を決めておけば、検査を繰り返すうちに見つけられる、という例です。
+
+Gap check では、どの操作からも届かない処理も見つかり、消しました。
+
+#### 端末とサーバの記録の同期
+
+```html-embed
+<div class="slide">
+  <h2>題材 1-2: 端末とサーバの記録の同期</h2>
+  <div class="scene">
+    <p class="lead">2 台の端末が、同じ名前のものを<wbr>別々の日に見つけていた</p>
+    <div class="flow">
+      <div class="box"><b>端末 A</b><small>1 月に<wbr>発見</small></div>
+      <div class="arrow"><i>→</i>②<wbr> 後で<br>同期</div>
+      <div class="box bad"><b>サーバ</b><strong>どちらの<wbr>記録を<br>残す？</strong></div>
+      <div class="arrow"><i>←</i>①<wbr> 先に<br>同期</div>
+      <div class="box"><b>端末 B</b><small>2 月に<wbr>発見</small></div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>決まって<wbr>いなかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
+    <tbody>
+      <tr><td>両方に<wbr>日時があるとき、<wbr>どちらを残すか</td><td>先に同期した<wbr>記録を残す</td><td><span class="tag keep">そのまま</span></td></tr>
+      <tr><td>片方の日時が<wbr>分からないとき、<wbr>どちらを残すか</td><td>日時が分からない<wbr>記録を、いちばん<wbr>古いとみなして<wbr>残す</td><td><span class="tag">修正</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p, .slide table { margin:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .scene { background:var(--abg); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .lead { font-size:14px; font-weight:700; text-align:center; }
+  .lead, .flow, .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
+  .flow { display:flex; align-items:center; justify-content:center; gap:10px; text-align:center; font-size:13px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  .box b, .box small { display:block; }
+  small { font-size:12px; color:var(--mute); }
+  .arrow { font-size:12px; color:var(--a); font-weight:700; }
+  .arrow i { display:block; font-style:normal; font-size:22px; line-height:1; }
+  .bad { border:2px solid var(--w); }
+  .bad strong { color:var(--w); }
+  .slide table { display:table; width:100%; border-collapse:collapse; font-size:13px; }
+  .slide th { font-size:12px; font-weight:400; color:var(--mute); text-align:left; padding:0 8px 4px; border:0; background:none; }
+  .slide td { border:0; border-top:1px solid var(--line); padding:8px; vertical-align:middle; background:none; }
+  .slide td:nth-child(2) { font-weight:700; }
+  .slide td:last-child, .slide th:last-child { white-space:nowrap; text-align:center; }
+  .tag { display:inline-block; min-width:56px; padding:2px 6px; border-radius:6px; background:var(--abg); color:var(--a); font-size:12px; font-weight:700; }
+  .keep { background:none; border:1px solid var(--line); color:var(--mute); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .scene { padding:8px 6px; gap:8px; }
+    .lead { font-size:13px; }
+    .flow { gap:5px; font-size:12px; }
+    .box { padding:6px; }
+    .slide table { font-size:12px; }
+    .slide td { padding:6px 4px; }
+    .slide th { padding:0 4px 4px; }
+    .tag { min-width:48px; padding:2px 3px; }
+  }
+</style>
+```
+
+Law を書こうとして、「同じ名前の記録が両方にあるとき、どちらを残すか」をどこにも決めていなかったことに気づきました。
+
+- **両方に日時があるとき**: 「先に同期した記録を残す」と決めました。これまでの動きを、law として明記した形です。先に見つけた記録を残すのが理想ですが、そこまでは実装しないことにしました
+- **片方の日時が分からないとき**: 日時が分からない記録を残すと決め、コードを直しました。日時が分からないのは、記録の機能を作る前の履歴から復元したものなので、いちばん古いとみなせるためです
+
+### 2 つ目の題材: 将棋の盤の操作
+
+```html-embed
+<div class="slide">
+  <h2>題材 2: 将棋の盤で駒を自由に動かす操作</h2>
+  <div class="scene">
+    <p class="lead">玉のいるマスに駒を動かすと、<wbr>玉が盤から消えていた</p>
+    <div class="flow">
+      <div class="state"><svg viewBox="0 0 94 94" aria-hidden="true"><rect x="2" y="2" width="90" height="90"/><rect class="hi" x="32" y="32" width="30" height="30"/><path d="M2 2v90M2 2h90"/><path d="M32 2v90M2 32h90"/><path d="M62 2v90M2 62h90"/><path d="M92 2v90M2 92h90"/><text x="47" y="24" transform="rotate(180 47 17)">玉</text><text x="47" y="54">金</text></svg><small>動かす前</small></div>
+      <div class="arrow"><i>→</i>金を玉の<br>マスへ</div>
+      <div class="state"><svg viewBox="0 0 94 94" aria-hidden="true"><rect x="2" y="2" width="90" height="90"/><rect class="hi" x="32" y="2" width="30" height="30"/><path d="M2 2v90M2 2h90"/><path d="M32 2v90M2 32h90"/><path d="M62 2v90M2 62h90"/><path d="M92 2v90M2 92h90"/><text x="47" y="24">金</text></svg><small>動かした後</small></div>
+      <div class="box bad"><strong>玉が盤にも<br>持ち駒にもない</strong></div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>見つかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
+    <tbody>
+      <tr><td>玉のマスに<wbr>駒を動かすと、<wbr>玉が消える</td><td>玉のいるマスへは<wbr>動かせない</td><td><span class="tag">修正</span></td></tr>
+      <tr><td>手番でない側の<wbr>駒を動かしても、<wbr>指し手として<wbr>採点される</td><td>採点するのは、<wbr>手番側の<wbr>ルールどおりの<wbr>手だけ</td><td><span class="tag">修正</span></td></tr>
+      <tr><td>どの操作からも<wbr>届かない<wbr>条件分岐がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p, .slide table { margin:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .scene { background:var(--abg); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .lead { font-size:14px; font-weight:700; text-align:center; }
+  .lead, .flow, .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
+  .flow { display:flex; align-items:center; justify-content:center; gap:10px; text-align:center; font-size:13px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  .box b, .box small { display:block; }
+  small { font-size:12px; color:var(--mute); }
+  .arrow { font-size:12px; color:var(--a); font-weight:700; }
+  .arrow i { display:block; font-style:normal; font-size:22px; line-height:1; }
+  .bad { border:2px solid var(--w); }
+  .bad strong { color:var(--w); }
+  .slide table { display:table; width:100%; border-collapse:collapse; font-size:13px; }
+  .slide th { font-size:12px; font-weight:400; color:var(--mute); text-align:left; padding:0 8px 4px; border:0; background:none; }
+  .slide td { border:0; border-top:1px solid var(--line); padding:8px; vertical-align:middle; background:none; }
+  .slide td:nth-child(2) { font-weight:700; }
+  .slide td:last-child, .slide th:last-child { white-space:nowrap; text-align:center; }
+  .tag { display:inline-block; min-width:56px; padding:2px 6px; border-radius:6px; background:var(--abg); color:var(--a); font-size:12px; font-weight:700; }
+  .keep { background:none; border:1px solid var(--line); color:var(--mute); }
+  .state small { display:block; }
+  .state svg { width:96px; height:96px; display:block; }
+  svg path { stroke:var(--mute); stroke-width:1; fill:none; }
+  svg rect { fill:var(--bg); }
+  svg .hi { fill:var(--a); opacity:.22; }
+  svg text { fill:var(--text); font-size:20px; text-anchor:middle; }
+  .slide td.none { font-weight:400; color:var(--mute); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .scene { padding:8px 6px; gap:8px; }
+    .lead { font-size:13px; }
+    .flow { gap:5px; font-size:12px; }
+    .box { padding:6px; }
+    .slide table { font-size:12px; }
+    .slide td { padding:6px 4px; }
+    .slide th { padding:0 4px 4px; }
+    .tag { min-width:48px; padding:2px 3px; }
+    .state svg { width:72px; height:72px; }
+  }
+</style>
+```
+
+駒を自由に動かして局面を検討できる盤です。操作の列を生成して試すと、不具合が 2 つ見つかりました。どちらも、どう振る舞うべきかを law として決めてから直しています。
+
+Gap check では、どの操作からも届かない条件分岐が見つかりました。不要なコードだったので消しました。
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
@@ -751,4 +1077,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:9b2ccbd1098dca34483ea69cd526135dcfb7e36ec4fa7e128d7d473ff4db273b（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:e83fdba1461a9a97ab7522f21c97166ff226b5b229f2fbada01261c7adfcbb9f（直接編集しない） -->

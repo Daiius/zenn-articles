@@ -1,0 +1,67 @@
+<div class="slide">
+  <h2>題材 2: 将棋の盤で駒を自由に動かす操作</h2>
+  <div class="scene">
+    <p class="lead">玉のいるマスに駒を動かすと、<wbr>玉が盤から消えていた</p>
+    <div class="flow">
+      <div class="state"><svg viewBox="0 0 94 94" aria-hidden="true"><rect x="2" y="2" width="90" height="90"/><rect class="hi" x="32" y="32" width="30" height="30"/><path d="M2 2v90M2 2h90"/><path d="M32 2v90M2 32h90"/><path d="M62 2v90M2 62h90"/><path d="M92 2v90M2 92h90"/><text x="47" y="24" transform="rotate(180 47 17)">玉</text><text x="47" y="54">金</text></svg><small>動かす前</small></div>
+      <div class="arrow"><i>→</i>金を玉の<br>マスへ</div>
+      <div class="state"><svg viewBox="0 0 94 94" aria-hidden="true"><rect x="2" y="2" width="90" height="90"/><rect class="hi" x="32" y="2" width="30" height="30"/><path d="M2 2v90M2 2h90"/><path d="M32 2v90M2 32h90"/><path d="M62 2v90M2 62h90"/><path d="M92 2v90M2 92h90"/><text x="47" y="24">金</text></svg><small>動かした後</small></div>
+      <div class="box bad"><strong>玉が盤にも<br>持ち駒にもない</strong></div>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>見つかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
+    <tbody>
+      <tr><td>玉のマスに<wbr>駒を動かすと、<wbr>玉が消える</td><td>玉のいるマスへは<wbr>動かせない</td><td><span class="tag">修正</span></td></tr>
+      <tr><td>手番でない側の<wbr>駒を動かしても、<wbr>指し手として<wbr>採点される</td><td>採点するのは、<wbr>手番側の<wbr>ルールどおりの<wbr>手だけ</td><td><span class="tag">修正</span></td></tr>
+      <tr><td>どの操作からも<wbr>届かない<wbr>条件分岐がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide p, .slide table { margin:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .scene { background:var(--abg); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .lead { font-size:14px; font-weight:700; text-align:center; }
+  .lead, .flow, .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
+  .flow { display:flex; align-items:center; justify-content:center; gap:10px; text-align:center; font-size:13px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  .box b, .box small { display:block; }
+  small { font-size:12px; color:var(--mute); }
+  .arrow { font-size:12px; color:var(--a); font-weight:700; }
+  .arrow i { display:block; font-style:normal; font-size:22px; line-height:1; }
+  .bad { border:2px solid var(--w); }
+  .bad strong { color:var(--w); }
+  .slide table { display:table; width:100%; border-collapse:collapse; font-size:13px; }
+  .slide th { font-size:12px; font-weight:400; color:var(--mute); text-align:left; padding:0 8px 4px; border:0; background:none; }
+  .slide td { border:0; border-top:1px solid var(--line); padding:8px; vertical-align:middle; background:none; }
+  .slide td:nth-child(2) { font-weight:700; }
+  .slide td:last-child, .slide th:last-child { white-space:nowrap; text-align:center; }
+  .tag { display:inline-block; min-width:56px; padding:2px 6px; border-radius:6px; background:var(--abg); color:var(--a); font-size:12px; font-weight:700; }
+  .keep { background:none; border:1px solid var(--line); color:var(--mute); }
+  .state small { display:block; }
+  .state svg { width:96px; height:96px; display:block; }
+  svg path { stroke:var(--mute); stroke-width:1; fill:none; }
+  svg rect { fill:var(--bg); }
+  svg .hi { fill:var(--a); opacity:.22; }
+  svg text { fill:var(--text); font-size:20px; text-anchor:middle; }
+  .slide td.none { font-weight:400; color:var(--mute); }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:8px; }
+    h2 { font-size:16px; }
+    .scene { padding:8px 6px; gap:8px; }
+    .lead { font-size:13px; }
+    .flow { gap:5px; font-size:12px; }
+    .box { padding:6px; }
+    .slide table { font-size:12px; }
+    .slide td { padding:6px 4px; }
+    .slide th { padding:0 4px 4px; }
+    .tag { min-width:48px; padding:2px 3px; }
+    .state svg { width:72px; height:72px; }
+  }
+</style>

@@ -99,7 +99,7 @@ Model は law から作ります。Law の 1 文が、model の規則 1 つに�
 本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。Model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
 
 #### フレームワークやデータ保存先の作法に合わせている
-実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際の考慮漏れやバグが発見できました。
+実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際に考慮漏れがあり、本番で不具合が起きていました。
 
 Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
 
@@ -125,6 +125,72 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
+
+## 当ててみて見つかったこと
+
+ここからは、個人開発の Web アプリ 2 つに当ててみた例です。
+
+### 1 つ目の題材: 複数の場所に分かれた状態
+
+表示に使う状態が、localStorage、URL、React の state、サーバの DB に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
+それぞれのデータが欠けていたり、食い違ったりしたときにどうするかが、決まりきっていませんでした。
+
+#### 起動時に表示するコンテンツを決める
+
+@[html-embed](figures/tanstack-oracles-personal-app/case-start.html)
+
+シード値からランダムなコンテンツを生成して、画面に 1 つずつ表示するアプリです。同じシード値からは、いつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
+
+起動時は、この 2 つから表示するシード値を決めます。記録が空で URL にもシード値が無いと、表示するシード値が `undefined` になり、それを受け取った生成処理が無限ループになっていました。単純なテストケースの漏れですが、当時はこの組み合わせを思い付けていませんでした。この組み合わせは最初からあったのではなく、シェア機能を変えたときに生まれ、約 10 か月気づかないままでした。
+
+修正前のコードから、該当する部分を抜き出すと次のとおりです。
+
+```ts
+// historyData: { seeds: number[]; currentIndex: number }
+// sharedSeed: number | null（シェアされた URL のシード値）
+const currentSeed = sharedSeed ?? historyData.seeds[historyData.currentIndex]
+//    ^ 型は number。記録が空だと seeds は []、currentIndex は -1 なので、実際の値は undefined
+```
+
+TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。そのため、型チェックをすり抜けていました。
+
+:::message
+`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。`strict` には含まれないので、別に指定が必要です。
+
+このアプリは Vite の `react-ts` の雛形から始めましたが、雛形にはこの設定が入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
+
+ただ、型で分かるのは `undefined` になりうることまでです。そのとき何を表示すべきかは、law として決める必要がありました。
+:::
+
+直した後に、「表示するコンテンツは必ず 1 つに決まる」を law にして、起動時の状態と操作の列を生成する検査を用意しました。
+
+@[html-embed](figures/tanstack-oracles-personal-app/case-start-law.html)
+
+そのうえで、起動時の修正だけを元に戻して試した結果が次のとおりです。
+
+- **ランダムに生成した入力だけの場合**: 100 件ずつの検査を、乱数を変えて 40 回走らせると、13 回で law 違反を検出しました。1 回あたり約 3 割なので、10 回走らせれば、一度も検出できない確率は約 2% まで下がる計算です
+- **この組み合わせを、必ず試す入力として登録した場合**: 毎回検出できます。再発を防ぐため、今はこちらも入れています
+
+人が「記録が空で、URL にもシード値が無い場合」を思い付いていなくても、law と生成の範囲を決めておけば、検査を繰り返すうちに見つけられる、という例です。
+
+Gap check では、どの操作からも届かない処理も見つかり、消しました。
+
+#### 端末とサーバの記録の同期
+
+@[html-embed](figures/tanstack-oracles-personal-app/case-sync.html)
+
+Law を書こうとして、「同じ名前の記録が両方にあるとき、どちらを残すか」をどこにも決めていなかったことに気づきました。
+
+- **両方に日時があるとき**: 「先に同期した記録を残す」と決めました。これまでの動きを、law として明記した形です。先に見つけた記録を残すのが理想ですが、そこまでは実装しないことにしました
+- **片方の日時が分からないとき**: 日時が分からない記録を残すと決め、コードを直しました。日時が分からないのは、記録の機能を作る前の履歴から復元したものなので、いちばん古いとみなせるためです
+
+### 2 つ目の題材: 将棋の盤の操作
+
+@[html-embed](figures/tanstack-oracles-personal-app/case-board.html)
+
+駒を自由に動かして局面を検討できる盤です。操作の列を生成して試すと、不具合が 2 つ見つかりました。どちらも、どう振る舞うべきかを law として決めてから直しています。
+
+Gap check では、どの操作からも届かない条件分岐が見つかりました。不要なコードだったので消しました。
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
