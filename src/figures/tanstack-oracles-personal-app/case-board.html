@@ -1,67 +1,87 @@
 <div class="slide">
   <h2>題材 2: 将棋の盤で駒を自由に動かす操作</h2>
-  <div class="scene">
-    <p class="lead">玉のいるマスに駒を動かすと、<wbr>玉が盤から消えていた</p>
-    <div class="flow">
-      <div class="state"><svg viewBox="0 0 94 94" aria-hidden="true"><rect x="2" y="2" width="90" height="90"/><rect class="hi" x="32" y="32" width="30" height="30"/><path d="M2 2v90M2 2h90"/><path d="M32 2v90M2 32h90"/><path d="M62 2v90M2 62h90"/><path d="M92 2v90M2 92h90"/><text x="47" y="24" transform="rotate(180 47 17)">玉</text><text x="47" y="54">金</text></svg><small>動かす前</small></div>
-      <div class="arrow"><i>→</i>金を玉の<br>マスへ</div>
-      <div class="state"><svg viewBox="0 0 94 94" aria-hidden="true"><rect x="2" y="2" width="90" height="90"/><rect class="hi" x="32" y="2" width="30" height="30"/><path d="M2 2v90M2 2h90"/><path d="M32 2v90M2 32h90"/><path d="M62 2v90M2 62h90"/><path d="M92 2v90M2 92h90"/><text x="47" y="24">金</text></svg><small>動かした後</small></div>
-      <div class="box bad"><strong>玉が盤にも<br>持ち駒にもない</strong></div>
-    </div>
+  <div class="cols">
+    <section class="panel p1">
+      <h3>こんな機能</h3>
+      <div class="box play"><b>自分の番に<wbr>自分の駒を動かす</b><div class="move"><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(51 51)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg><i>→</i><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(51 31)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg></div><strong>自分の指し手として採点</strong></div>
+      <div class="box play"><b>自分の番に<wbr>相手の駒を動かす</b><div class="move"><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(11 31) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">歩</text></g><g transform="translate(51 51)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg><i>→</i><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(11 51) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">歩</text></g><g transform="translate(51 51)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg></div><strong>盤面編集として扱う</strong></div>
+    </section>
+    <section class="panel p2">
+      <h3>見つかったバグ</h3>
+      <div class="box play bad"><b>自分の番に<wbr>自分の駒を動かす</b><div class="move"><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(31 31)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg><i>→</i><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg></div><strong>厳密には無効な、玉を取る<wbr>手を指せてしまう※</strong></div>
+      <div class="box play bad"><b>自分の番に<wbr>相手の駒を動かす</b><div class="move"><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(11 31) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">歩</text></g><g transform="translate(51 51)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg><i>→</i><svg class="bd" viewBox="0 0 62 62" aria-hidden="true"><path d="M1 1h60v60H1zM21 1v60M41 1v60M1 21h60M1 41h60"/><g transform="translate(31 11) rotate(180)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">玉</text></g><g transform="translate(11 51)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text transform="translate(0 3) rotate(180)" y="5.9">歩</text></g><text class="q" x="28" y="56.5">?</text><g transform="translate(51 51)"><path class="koma" d="M0-9.4 6.9-7.2 8.8 9.2H-8.8L-6.9-7.2z"/><text y="5.9">金</text></g></svg></div><strong>自分の指し手と誤認</strong></div>
+    </section>
   </div>
-  <table>
-    <thead><tr><th>見つかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
-    <tbody>
-      <tr><td>玉のマスに<wbr>駒を動かすと、<wbr>玉が消える</td><td>玉のいるマスへは<wbr>動かせない</td><td><span class="tag">修正</span></td></tr>
-      <tr><td>手番でない側の<wbr>駒を動かしても、<wbr>指し手として<wbr>採点される</td><td>採点するのは、<wbr>手番側の<wbr>ルールどおりの<wbr>手だけ</td><td><span class="tag">修正</span></td></tr>
-      <tr><td>どの操作からも<wbr>届かない<wbr>条件分岐がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
-    </tbody>
-  </table>
+  <p class="note">※ 玉が取られるしかない状況（詰み）になった時点で、<wbr>勝敗がついたとみなされるため</p>
 </div>
 <style>
-  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; }
-  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; }
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --a:#1d5fc4; --abg:#eef4fd; --w:#b4530a; --wbg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --a:#8ec0ff; --abg:#15263b; --w:#ffbf80; --wbg:#33230f; }
   body { margin:0; background:var(--bg); }
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
-  .slide h2, .slide p, .slide table { margin:0; }
+  .slide h2, .slide h3, .slide p, .slide table { margin:0; padding:0; }
   h2 { font-size:20px; letter-spacing:.02em; }
-  .scene { background:var(--abg); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; }
-  .lead { font-size:14px; font-weight:700; text-align:center; }
-  .lead, .flow, .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
-  .flow { display:flex; align-items:center; justify-content:center; gap:10px; text-align:center; font-size:13px; }
-  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
-  .box b, .box small { display:block; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .panel { --c:var(--a); min-width:0; background:var(--abg); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; text-align:center; }
+  .p2 { --c:var(--w); background:var(--wbg); }
+  h3 { font-size:15px; color:var(--c); }
+  .from { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 6px; font-size:13px; min-width:0; }
   small { font-size:12px; color:var(--mute); }
-  .arrow { font-size:12px; color:var(--a); font-weight:700; }
-  .arrow i { display:block; font-style:normal; font-size:22px; line-height:1; }
-  .bad { border:2px solid var(--w); }
-  .bad strong { color:var(--w); }
-  .slide table { display:table; width:100%; border-collapse:collapse; font-size:13px; }
-  .slide th { font-size:12px; font-weight:400; color:var(--mute); text-align:left; padding:0 8px 4px; border:0; background:none; }
-  .slide td { border:0; border-top:1px solid var(--line); padding:8px; vertical-align:middle; background:none; }
-  .slide td:nth-child(2) { font-weight:700; }
-  .slide td:last-child, .slide th:last-child { white-space:nowrap; text-align:center; }
-  .tag { display:inline-block; min-width:56px; padding:2px 6px; border-radius:6px; background:var(--abg); color:var(--a); font-size:12px; font-weight:700; }
-  .keep { background:none; border:1px solid var(--line); color:var(--mute); }
-  .state small { display:block; }
-  .state svg { width:96px; height:96px; display:block; }
-  svg path { stroke:var(--mute); stroke-width:1; fill:none; }
-  svg rect { fill:var(--bg); }
-  svg .hi { fill:var(--a); opacity:.22; }
-  svg text { fill:var(--text); font-size:20px; text-anchor:middle; }
-  .slide td.none { font-weight:400; color:var(--mute); }
+  .slide svg { fill:none; stroke:var(--a); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .ic { width:18px; height:18px; vertical-align:-4px; margin-right:4px; }
+  .ic .dot { fill:var(--a); stroke:none; }
+  .pic { display:block; width:108px; height:26px; margin:5px auto 2px; max-width:100%; }
+  .slide svg .none { stroke:var(--mute); stroke-width:1.5; stroke-dasharray:3 3; }
+  .slide svg .soft { stroke:var(--mute); }
+  .slide svg .now { fill:var(--a); }
+  .slide svg text { fill:var(--text); stroke:none; font-size:13px; font-weight:700; text-anchor:middle; }
+  .slide svg .on { fill:var(--bg); }
+  .slide svg .big { font-size:16px; }
+  .slide .arrow { height:22px; white-space:nowrap; font-size:12px; font-weight:700; color:var(--c); line-height:1.2; }
+  .arrow i { font-style:normal; font-size:18px; margin-right:4px; vertical-align:-1px; }
+  .slide .ng { width:18px; height:18px; margin-right:5px; vertical-align:-4px; fill:var(--w); stroke:var(--w); }
+  .slide .ng path { stroke:var(--bg); stroke-width:2.5; }
+  .note { font-size:12px; color:var(--mute); word-break:keep-all; overflow-wrap:anywhere; }
+  .play b, .play strong { display:block; word-break:keep-all; }
+  .play strong { color:var(--c); }
+  .play.bad { border:2px solid var(--c); }
+  .move { display:flex; align-items:center; justify-content:center; gap:10px; margin:4px 0; }
+  .move i { font-style:normal; font-weight:700; font-size:18px; color:var(--c); }
+  .slide svg.bd { width:92px; height:92px; flex:none; }
+  .slide svg.bd path { fill:none; stroke:var(--mute); stroke-width:1; }
+  .slide svg.bd .koma { fill:var(--bg); stroke:var(--text); stroke-width:1; }
+  .slide svg.bd text { font-size:12px; font-weight:700; text-anchor:middle; }
+  .slide svg.bd .q { fill:var(--w); font-size:16px; }
+  .state, .out { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .state small { margin-right:6px; }
+  .slide code { display:inline-block; white-space:nowrap; padding:2px 8px; border-radius:5px; border:1.5px solid var(--c); background:none; color:var(--c);
+                font:700 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .p2 code { border-style:dashed; }
+  .screen { flex:none; width:90px; height:52px; }
+  .p2 .out { border:2px solid var(--w); }
+  .slide .p2 .screen, .slide .p2 .loop { stroke:var(--w); }
+  .out b, .out strong { display:block; }
+  .out strong { color:var(--c); }
   @media (max-width:640px) {
     .slide { padding:8px; gap:8px; }
     h2 { font-size:16px; }
-    .scene { padding:8px 6px; gap:8px; }
-    .lead { font-size:13px; }
-    .flow { gap:5px; font-size:12px; }
-    .box { padding:6px; }
-    .slide table { font-size:12px; }
-    .slide td { padding:6px 4px; }
-    .slide th { padding:0 4px 4px; }
-    .tag { min-width:48px; padding:2px 3px; }
-    .state svg { width:72px; height:72px; }
+    .cols { grid-template-columns:1fr 1fr; gap:6px 8px; }
+    .panel { padding:8px 4px; gap:5px; }
+    h3 { font-size:14px; }
+    .from { grid-template-columns:1fr; gap:4px; }
+    .play b { min-height:34px; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; }
+    .play:first-of-type strong { min-height:34px; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; }
+    .move { gap:2px; margin:3px 0; }
+    .move i { font-size:13px; }
+    .slide svg.bd { width:63px; height:63px; }
+    .box { font-size:12px; padding:3px 2px; }
+    .pic { margin:3px auto 1px; height:22px; }
+    .state, .out { flex-direction:column; gap:2px; }
+    .state small { display:block; margin:0; }
+    .slide code { padding:1px 4px; font-size:12px; }
+    .screen { width:72px; height:42px; }
+    .out b, .wide { display:none; }
   }
 </style>
