@@ -5,7 +5,8 @@
     <tbody>
       <tr><td>玉のマスに<wbr>駒を動かすと、<wbr>玉が消える</td><td>玉のいるマスへは<wbr>動かせない</td><td><span class="tag">修正</span></td></tr>
       <tr><td>自分の番に<wbr>相手の駒を<wbr>動かすと、<wbr>自分の指し手として<wbr>採点される</td><td>手番でない側の<wbr>駒を動かす際は、<wbr>盤面編集として<wbr>扱う</td><td><span class="tag">修正</span></td></tr>
-      <tr><td>どの操作からも<wbr>届かない<wbr>条件分岐がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
+      <tr class="plus"><th colspan="3"><b>＋</b>Gap check で発見した<wbr>不要な処理</th></tr>
+      <tr class="gap"><td>駒の無いマスを<wbr>選んでいた<wbr>場合の処理</td><td>駒の無いマスは<wbr>選べないので、<wbr>出番が無い</td><td><span class="tag">削除</span></td></tr>
     </tbody>
   </table>
 
@@ -27,6 +28,11 @@
   .keep { background:none; border:1px solid var(--line); color:var(--mute); }
   .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
   .slide td.none { font-weight:400; color:var(--mute); }
+  .slide .plus th { border-top:1px solid var(--line); color:var(--a); font-size:15px; font-weight:700; text-align:center; padding:4px 8px; }
+  .plus b { display:block; color:var(--text); font-size:16px; font-weight:400; line-height:1.2; }
+  .slide .gap td { color:var(--a); }
+  .slide .gap td:nth-child(2) { font-weight:400; }
+  .slide .gap td:nth-child(2) { font-weight:400; }
   @media (max-width:640px) {
     .slide { padding:8px; gap:8px; }
     h2 { font-size:16px; }

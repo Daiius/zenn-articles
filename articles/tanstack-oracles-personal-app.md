@@ -696,7 +696,8 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
     <thead><tr><th>見つかったこと</th><th>決めた law</th><th>コード</th></tr></thead>
     <tbody>
       <tr><td>表示する<wbr>コンテンツが<wbr>決まらず、<wbr>画面が固まる</td><td>どの状態から<wbr>始めても、<wbr>表示する<wbr>コンテンツは<wbr>必ず <wbr>1&nbsp;つに<wbr>決まる</td><td><span class="tag">修正</span></td></tr>
-      <tr><td>どの操作からも<wbr>届かない<wbr>処理がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
+      <tr class="plus"><th colspan="3"><b>＋</b>Gap check で発見した<wbr>不要な処理</th></tr>
+      <tr class="gap"><td>現在の位置より<wbr>新しい記録を<wbr>切り捨てる処理</td><td>追加は<wbr>いつも最新の<wbr>位置なので、<wbr>切り捨てる<wbr>記録が無い</td><td><span class="tag">削除</span></td></tr>
     </tbody>
   </table>
 
@@ -718,6 +719,11 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
   .keep { background:none; border:1px solid var(--line); color:var(--mute); }
   .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
   .slide td.none { font-weight:400; color:var(--mute); }
+  .slide .plus th { border-top:1px solid var(--line); color:var(--a); font-size:15px; font-weight:700; text-align:center; padding:4px 8px; }
+  .plus b { display:block; color:var(--text); font-size:16px; font-weight:400; line-height:1.2; }
+  .slide .gap td { color:var(--a); }
+  .slide .gap td:nth-child(2) { font-weight:400; }
+  .slide .gap td:nth-child(2) { font-weight:400; }
   @media (max-width:640px) {
     .slide { padding:8px; gap:8px; }
     h2 { font-size:16px; }
@@ -735,8 +741,6 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 - **この組み合わせを、必ず試す入力として登録した場合**: 毎回検出できます。再発を防ぐため、今はこちらも入れています
 
 人が「記録が空で、URL にもシード値が無い場合」を思い付いていなくても、law と生成の範囲を決めておけば、検査を繰り返すうちに見つけられる、という例です。
-
-Gap check では、どの操作からも届かない処理も見つかり、消しました。
 
 ### 2 つ目の題材: 将棋の盤の操作
 
@@ -849,7 +853,8 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
     <tbody>
       <tr><td>玉のマスに<wbr>駒を動かすと、<wbr>玉が消える</td><td>玉のいるマスへは<wbr>動かせない</td><td><span class="tag">修正</span></td></tr>
       <tr><td>自分の番に<wbr>相手の駒を<wbr>動かすと、<wbr>自分の指し手として<wbr>採点される</td><td>手番でない側の<wbr>駒を動かす際は、<wbr>盤面編集として<wbr>扱う</td><td><span class="tag">修正</span></td></tr>
-      <tr><td>どの操作からも<wbr>届かない<wbr>条件分岐がある</td><td class="none">（gap check で発見）</td><td><span class="tag">削除</span></td></tr>
+      <tr class="plus"><th colspan="3"><b>＋</b>Gap check で発見した<wbr>不要な処理</th></tr>
+      <tr class="gap"><td>駒の無いマスを<wbr>選んでいた<wbr>場合の処理</td><td>駒の無いマスは<wbr>選べないので、<wbr>出番が無い</td><td><span class="tag">削除</span></td></tr>
     </tbody>
   </table>
 
@@ -871,6 +876,11 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
   .keep { background:none; border:1px solid var(--line); color:var(--mute); }
   .slide td, .slide th { word-break:keep-all; overflow-wrap:anywhere; }
   .slide td.none { font-weight:400; color:var(--mute); }
+  .slide .plus th { border-top:1px solid var(--line); color:var(--a); font-size:15px; font-weight:700; text-align:center; padding:4px 8px; }
+  .plus b { display:block; color:var(--text); font-size:16px; font-weight:400; line-height:1.2; }
+  .slide .gap td { color:var(--a); }
+  .slide .gap td:nth-child(2) { font-weight:400; }
+  .slide .gap td:nth-child(2) { font-weight:400; }
   @media (max-width:640px) {
     .slide { padding:8px; gap:8px; }
     h2 { font-size:16px; }
@@ -881,8 +891,6 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
   }
 </style>
 ```
-
-Gap check では、どの操作からも届かない条件分岐が見つかりました。不要なコードだったので消しました。
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
@@ -1083,4 +1091,4 @@ Rust に当てた話は別の記事（`tanstack-oracles-rust-mutant-schemata.md`
 - oracle を書こうとすると、law の根拠が要る。根拠が無いところが、決め直すべきところだった
 - 次: 同じ oracle を Rust に移したコードにも当てた話（別の記事へのリンク）
 
-<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:c56f5d61f5dd26acd05f33505b5bf19a08e14d8168e4436a42d63f3af10fc18a（直接編集しない） -->
+<!-- generated: src/articles/tanstack-oracles-personal-app.md sha256:05554062a4f5b5394c2acb06c4ff8a2cda85798aee360cdb61ba7fc388874ae2（直接編集しない） -->

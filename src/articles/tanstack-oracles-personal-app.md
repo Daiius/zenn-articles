@@ -178,8 +178,6 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 人が「記録が空で、URL にもシード値が無い場合」を思い付いていなくても、law と生成の範囲を決めておけば、検査を繰り返すうちに見つけられる、という例です。
 
-Gap check では、どの操作からも届かない処理も見つかり、消しました。
-
 ### 2 つ目の題材: 将棋の盤の操作
 
 @[html-embed](figures/tanstack-oracles-personal-app/case-board.html)
@@ -196,8 +194,6 @@ Gap check では、どの操作からも届かない処理も見つかり、消�
 どう振る舞うべきかを law として決めてから、コードを直しました。
 
 @[html-embed](figures/tanstack-oracles-personal-app/case-board-law.html)
-
-Gap check では、どの操作からも届かない条件分岐が見つかりました。不要なコードだったので消しました。
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
