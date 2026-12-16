@@ -1,5 +1,5 @@
 ---
-title: "TanStack Oracles を Web アプリで試してみた話"
+title: "TanStack Oracles をフロントエンド開発で試した話"
 emoji: "🏛️"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["typescript", "testing", "tanstack", "fastcheck", "react"]
@@ -21,11 +21,11 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 図の「手法」は、公式が組み合わせていると説明している 4 つのテスト手法[^combine]を、私が部品ごとに対応づけたものです。
 
-@[html-embed](figures/tanstack-oracles-personal-app/flow.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/flow.html)
 
 検査対象のコードをわざと壊し、テストがそれに気づくかを確かめる仕組み（gap check）も備えています[^faults]。いわばテストのテストです。
 
-@[html-embed](figures/tanstack-oracles-personal-app/gapcheck.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/gapcheck.html)
 
 Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
 
@@ -49,7 +49,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 エージェントが検査の対象を選ぶときの手順を見てみます（`oracles-explore` というスキルの文書の「2. Look around」の節[^look-around]）。書かれているのは、作業の種類ではなく、対象のコードや振る舞いの性質です。
 
-@[html-embed](figures/tanstack-oracles-personal-app/official.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/official.html)
 
 基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
 
@@ -74,7 +74,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ここから先の 3 つは、この一覧を写したものではなく、個人開発の Web アプリに当ててみて感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
-@[html-embed](figures/tanstack-oracles-personal-app/overview.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/overview.html)
 
 ### （前提）単体テストしやすい箇所
 
@@ -107,7 +107,7 @@ Model はフックも localStorage も URL も持たず、素のデータだけ�
 
 1 つの振る舞いが、別の状態と絡みながら実装されているものです。2 つ目の題材の将棋の盤では、指した手順が、駒の選択や読み筋の再生と一緒に動いていました。
 
-Model は、その振る舞いに関わる状態だけを持てば済みます。どこで分けたかは「2 つ目の題材」の章に書きます。
+Model は、その振る舞いに関わる状態だけを持てば済みます。
 
 公式の文書にも、これに当たる注意があります。Model は本番と同じくらい信頼しにくいものになりうるので、2 つ目の実装になるまで状態を足し続けてはいけない、という内容です[^second-impl]。
 
@@ -126,18 +126,16 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 - 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
 - Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
 
-## 当ててみて見つかったこと
+## 実際にフロントエンド開発で当ててみた例
 
-ここからは、個人開発の Web アプリ 2 つに当ててみた例です。
+個人開発の Web アプリ 2 つから、1 つずつ取り上げます。どちらでも、見落としていたバグと、不要な処理が見つかりました。
 
-### 1 つ目の題材: 複数の場所に分かれた状態
+### 1 つ目の題材: 起動時のコンテンツの決定
 
-表示に使う状態が、localStorage、URL、React の state、サーバの DB に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
+表示に使う状態が、localStorage、URL、React の state に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
 それぞれのデータが欠けていたり、食い違ったりしたときにどうするかが、決まりきっていませんでした。
 
-#### 起動時に表示するコンテンツを決める
-
-@[html-embed](figures/tanstack-oracles-personal-app/case-start.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-start.html)
 
 シード値からランダムなコンテンツを生成して、画面に 1 つずつ表示するアプリです。同じシード値からは、いつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
 
@@ -169,7 +167,7 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 直した後に、「表示するコンテンツは必ず 1 つに決まる」を law にして、起動時の状態と操作の列を生成する検査を用意しました。
 
-@[html-embed](figures/tanstack-oracles-personal-app/case-start-law.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-start-law.html)
 
 そのうえで、起動時の修正だけを元に戻して試した結果が次のとおりです。
 
@@ -178,9 +176,9 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 人が「記録が空で、URL にもシード値が無い場合」を思い付いていなくても、law と生成の範囲を決めておけば、検査を繰り返すうちに見つけられる、という例です。
 
-### 2 つ目の題材: 将棋の盤の操作
+### 2 つ目の題材: 将棋の盤で駒を自由に動かす操作
 
-@[html-embed](figures/tanstack-oracles-personal-app/case-board.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-board.html)
 
 1 つの盤で、2 通りの動かし方ができます。自分の番に自分の駒を動かすと、自分の指し手になり、最善の手と比べて採点できます。自分の番に相手の駒を動かすと、局面を作るための盤面編集になります。好きな局面を作れるように、将棋のルールに合わない動かし方もできるようにしていました。
 
@@ -193,7 +191,27 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 どう振る舞うべきかを law として決めてから、コードを直しました。
 
-@[html-embed](figures/tanstack-oracles-personal-app/case-board-law.html)
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-board-law.html)
+
+## まとめ
+
+TanStack Oracles を適応しやすい箇所を、自分なりに表現してみました：
+
+- **素朴な短い実装と比べて、コードが複雑になっている箇所**: 複数の場所に分かれた状態から、表示する内容を決める処理など
+- **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**: いろいろな順番で操作できる盤など
+
+フロントエンド開発で当てはまるケースを 2 つ紹介しました。
+
+- 起動時のコンテンツの決定
+- 将棋の盤で駒を自由に動かす操作
+
+そこで気付いた良かったことは 3 つあります。
+
+- **テストケースの考慮漏れを減らせる**: 題材 1 は組み合わせの漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。1 回の検査で必ず見つかるとは限りませんが、自分で例を思い付けなくても、繰り返すうちに見つけられます
+- **仕様の曖昧な部分に気付ける**: law を書くには、「この場合はどう振る舞うべきか」を決める必要があります。検査を組み立てるのはコーディングエージェントに任せられても、ここは人が決めるところでした
+- **不要なコードが見つかる**: gap check のおかげで、起こらない場合に備えたコードを消せました
+
+まずは、「この場合はどうなる？」と聞かれてすぐに答えられない処理を 1 つ選び、law を 1 文で書いてみるのがよいと思います。
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)

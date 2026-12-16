@@ -10,7 +10,7 @@ published: false
 **下書き: 章立て案**（本文を書く前の骨子です。決まったら消します）
 
 方針: Rust に当てる話を中心にする。TypeScript だけで使った話（個人開発のアプリの同期を直した話）は別の記事
-（`tanstack-oracles-personal-app.md`）に分け、ここでは 2 章で短く触れてリンクする。アプリの名前は出さない。
+（`trying-tanstack-oracles-in-frontend-development.md`）に分け、ここでは 2 章で短く触れてリンクする。アプリの名前は出さない。
 
 1. この記事でやったこと（3 行で）
 2. TanStack Oracles をざっくり（TS の記事へのリンク）
