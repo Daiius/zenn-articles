@@ -70,7 +70,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 対象の性質とは別に、oracle を用意しておくと進めやすくなる作業も 1 つ書かれています。実装の差し替えです。Oracle があれば、law を守っているか検査しながら、コードの中身を差し替えられます（より速いアルゴリズムや、別のデータ構造にするなど）[^replace]。
 
-## 実際に適応し易いと感じた箇所
+## 実際に適用し易いと感じた箇所
 
 ここから先の 3 つは、この一覧を写したものではなく、個人開発の Web アプリに当ててみて感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
@@ -195,7 +195,7 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 ## まとめ
 
-TanStack Oracles を適応しやすい箇所を、自分なりに表現してみました：
+TanStack Oracles を適用し易い箇所を、自分なりに表現してみました：
 
 - **素朴な短い実装と比べて、コードが複雑になっている箇所**: 複数の場所に分かれた状態から、表示する内容を決める処理など
 - **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**: いろいろな順番で操作できる盤など
@@ -236,5 +236,3 @@ TanStack Oracles を適応しやすい箇所を、自分なりに表現してみ
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
 [^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
-[^suggest]: "Pick a part to investigate, or ask the agent to suggest one." — [docs/try-oracles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/try-oracles.md?plain=1#L12)
-[^spots]: "Present two or three spots, a short paragraph each: what the code seems to promise, where that is stated, why a bug there would matter, and why it would make a good oracle. Recommend one, and stop for their choice." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L285-L287)

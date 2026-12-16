@@ -390,7 +390,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 対象の性質とは別に、oracle を用意しておくと進めやすくなる作業も 1 つ書かれています。実装の差し替えです。Oracle があれば、law を守っているか検査しながら、コードの中身を差し替えられます（より速いアルゴリズムや、別のデータ構造にするなど）[^replace]。
 
-## 実際に適応し易いと感じた箇所
+## 実際に適用し易いと感じた箇所
 
 ここから先の 3 つは、この一覧を写したものではなく、個人開発の Web アプリに当ててみて感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
@@ -566,7 +566,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
   <h2>題材 1: 起動時のコンテンツの決定</h2>
   <div class="cols">
     <section class="panel p1">
-      <h3>本来の動作</h3>
+      <h3>こんな機能</h3>
       <p class="lead">シード値から、ランダム<wbr>コンテンツが 1&nbsp;つ決まる</p>
       <div class="from">
         <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>localStorage</b><svg class="pic" viewBox="0 0 100 24" aria-hidden="true"><rect x="2" y="2" width="28" height="20" rx="4"/><rect x="36" y="2" width="28" height="20" rx="4"/><rect class="now" x="70" y="2" width="28" height="20" rx="4"/><text x="16" y="16.5">12</text><text x="50" y="16.5">31</text><text class="on" x="84" y="16.5">48</text></svg><small>シード値の記録</small></div>
@@ -579,7 +579,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
     </section>
     <div class="change"><b>シェア機能の<wbr>変更</b><i>→</i><span>空の記録が<wbr>残る場合が<wbr>生じた</span></div>
     <section class="panel p2">
-      <h3>問題が起きたとき</h3>
+      <h3>見つかったバグ</h3>
       <p class="lead">シード値がどこにも無く、<wbr>コンテンツが決まらない</p>
       <div class="from">
         <div class="box"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>localStorage</b><svg class="pic" viewBox="0 0 100 24" aria-hidden="true"><g class="none"><rect x="2" y="2" width="28" height="20" rx="4"/><rect x="36" y="2" width="28" height="20" rx="4"/><rect x="70" y="2" width="28" height="20" rx="4"/></g></svg><small>記録が空</small></div>
@@ -892,7 +892,7 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 ## まとめ
 
-TanStack Oracles を適応しやすい箇所を、自分なりに表現してみました：
+TanStack Oracles を適用し易い箇所を、自分なりに表現してみました：
 
 - **素朴な短い実装と比べて、コードが複雑になっている箇所**: 複数の場所に分かれた状態から、表示する内容を決める処理など
 - **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**: いろいろな順番で操作できる盤など
@@ -933,7 +933,5 @@ TanStack Oracles を適応しやすい箇所を、自分なりに表現してみ
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
 [^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
-[^suggest]: "Pick a part to investigate, or ask the agent to suggest one." — [docs/try-oracles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/try-oracles.md?plain=1#L12)
-[^spots]: "Present two or three spots, a short paragraph each: what the code seems to promise, where that is stated, why a bug there would matter, and why it would make a good oracle. Recommend one, and stop for their choice." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L285-L287)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:d66f2e92195ba2f0876b1f4e70d75c9870ce2e3ca4f3dcc7cfa2971f412c48e7（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:3d23c12243b68c75948610dfa7c7b6bac415bf8b66fd69aff1f99aa3d67faa83（直接編集しない） -->
