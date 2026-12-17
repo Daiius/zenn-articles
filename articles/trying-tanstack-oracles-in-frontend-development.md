@@ -72,9 +72,10 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .arr::after { content:""; border-left:7px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; }
   .card { border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column;
           align-items:center; justify-content:center; gap:6px; text-align:center; }
-  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; }
+  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:10px; text-align:left; }
   .card svg { height:44px; flex:none; }
-  .box svg { height:40px; width:124px; }
+  .box svg { height:40px; width:108px; }
+  .box { padding-left:16px; }
   .card b { display:block; font-size:14px; }
   .card small { display:block; font-size:12px; color:var(--mute); }
   .acc { fill:var(--a1); stroke:var(--a1); }
@@ -90,7 +91,8 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .crk { stroke:var(--bg); stroke-width:3.5; }
   .res { grid-row:1 / 3; grid-column:5; background:var(--base); border:1px solid var(--line); border-radius:12px; position:relative; }
   .res::before { content:""; position:absolute; left:50%; top:40px; bottom:40px; width:2px; margin-left:-1px; background:var(--mute); opacity:.5; }
-  .chip { z-index:1; align-self:center; margin:0 10px 0 0; padding:3px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--mute);
+  .b1, .b2 { z-index:1; margin-right:-10px; }
+  .chip { z-index:1; align-self:center; margin:0 10px; padding:3px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--mute);
           font-size:12px; font-weight:700; text-align:center; }
   .c1 { grid-area:c1; } .c2 { grid-area:c2; } .c1.dash { border:2px dashed var(--mute); }
   .judge { z-index:1; grid-column:5; align-self:center; justify-self:center; padding:3px 6px; background:var(--base);
@@ -108,6 +110,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .model { flex-wrap:wrap; row-gap:6px; }
   .card > .tech { flex-basis:100%; }
   .gen > .tech { flex-basis:auto; }
+  .gen > .tech i { padding:0 4px; }
   .head { display:flex; justify-content:space-between; align-items:center; gap:2px 12px; flex-wrap:wrap; margin-bottom:4px; }
   .slide .key { margin-left:auto; font-size:12px; color:var(--mute); }
   .key i { margin-right:5px; }
@@ -193,9 +196,10 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .arr::after { content:""; border-left:7px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; }
   .card { border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column;
           align-items:center; justify-content:center; gap:6px; text-align:center; }
-  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; }
+  .box { background:var(--a1bg); flex-direction:row; justify-content:flex-start; gap:10px; text-align:left; }
   .card svg { height:44px; flex:none; }
-  .box svg { height:40px; width:124px; }
+  .box svg { height:40px; width:108px; }
+  .box { padding-left:16px; }
   .card b { display:block; font-size:14px; }
   .card small { display:block; font-size:12px; color:var(--mute); }
   .acc { fill:var(--a1); stroke:var(--a1); }
@@ -210,8 +214,9 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
   .crk0.m0 { stroke:var(--a1); } .crk0.m1 { stroke:color-mix(in srgb, var(--a1) 72%, var(--a1bg)); } .crk0.m2 { stroke:color-mix(in srgb, var(--a1) 48%, var(--a1bg)); }
   .crk { stroke:var(--bg); stroke-width:3.5; }
   .res { grid-row:1 / 3; grid-column:5; background:var(--base); border:1px solid var(--line); border-radius:12px; position:relative; }
-  .res::before { content:""; position:absolute; left:50%; top:40px; bottom:40px; width:2px; margin-left:-1px; background:var(--mute); opacity:.5; }
-  .chip { z-index:1; align-self:center; margin:0 10px 0 0; padding:3px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--mute);
+  .res::before { content:""; position:absolute; left:50%; top:40px; bottom:72px; width:2px; margin-left:-1px; background:var(--mute); opacity:.5; }
+  .b1, .b2 { z-index:1; margin-right:-10px; }
+  .chip { z-index:1; align-self:center; margin:0 10px; padding:3px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--mute);
           font-size:12px; font-weight:700; text-align:center; }
   .c1 { grid-area:c1; } .c2 { grid-area:c2; } .c1.dash { border:2px dashed var(--mute); }
   .judge { z-index:1; grid-column:5; align-self:center; justify-self:center; padding:3px 6px; background:var(--base);
@@ -271,7 +276,87 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 </style>
 ```
 
-Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
+Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。
+
+### 導入すると、どこに何が入る？
+
+公式が案内している始め方は、コーディングエージェントにプロンプトを 1 つ貼ることです[^try]。エージェントがスキルの手順に沿って、足りないパッケージの導入から、対象の調査、law の提案、検査の作成までを進めます。
+
+```html-embed
+<div class="slide">
+  <h2>導入すると、どこに何が入るか</h2>
+  <section class="try">
+    <h3>まず試すとき</h3>
+    <div class="box">
+      <p><code>node_modules/<wbr>@tanstack/oracles/</code><small>npm パッケージ</small></p>
+      <ul>
+      <li><div><code>skills/</code><small>エージェントの手順書</small></div><i></i><span>エージェントが読んで<wbr>作業を進める</span></li>
+      <li><div><code>oracleProperty</code><small>検査を登録する関数</small></div><i></i><span>下のテストで使う</span></li>
+      <li><div><code>oracle-gaps</code><small>コマンド</small></div><i></i><span>検査と gap check を<wbr>実行する</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <p><b>テストの置き場所</b></p>
+      <ul>
+      <li><div><code>*.oracle.test.ts</code><small>law・model・比較など</small></div><i></i><span>エージェントが書き、<wbr>Vitest の上で動く</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="keep">
+    <h3><b>＋</b>続けて使うとき</h3>
+    <div class="box">
+      <ul>
+      <li><div><code>AGENTS.md</code><small>oracle の扱い方</small></div><i></i><span>次に作業する<wbr>エージェントが読む</span></li>
+      <li><div><b>ESLint の設定</b><small>oracle 用の規則</small></div><i></i><span>oracle の書き方の<wbr>誤りを見つける</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1; --a:#1d5fc4; --abg:#eef4fd; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530; --a:#8ec0ff; --abg:#15263b; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide ul, .slide li { margin:0; padding:0; list-style:none; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  section { border-radius:12px; padding:8px 10px 10px; display:flex; flex-direction:column; gap:8px; }
+  .try { background:var(--abg); } .keep { background:var(--base); }
+  .slide h3 { font-size:15px; text-align:center; color:var(--a); }
+  .slide .keep h3 { color:var(--text); }
+  .keep h3 b { font-weight:400; margin-right:2px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; }
+  .box p { padding-bottom:4px; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
+  .slide code { padding:0; background:none; color:inherit; font:700 13px ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans JP",monospace; }
+  .box small { font-size:12px; color:var(--mute); }
+  .box li { display:grid; grid-template-columns:1fr 34px 1fr; align-items:center; padding:5px 0; }
+  .box li { padding-left:14px; }
+  .box p + ul li { border-top:1px solid var(--line); }
+  .box ul li + li { border-top:1px solid var(--line); }
+  .box li div { display:grid; grid-template-columns:142px 1fr; align-items:baseline; }
+  .box li i { display:flex; align-items:center; padding-right:10px; color:var(--mute); }
+  .box li i::before { content:""; flex:1; height:2px; background:currentColor; }
+  .box li i::after { content:""; border-left:7px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; }
+  .box li span { word-break:keep-all; overflow-wrap:anywhere; }
+  .box small { word-break:keep-all; overflow-wrap:anywhere; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    section { padding:6px; gap:6px; }
+    .slide h3 { font-size:14px; }
+    .box { padding:4px 8px; font-size:12px; }
+    .slide code { font-size:12px; }
+    .box li { grid-template-columns:1.1fr 22px 1fr; padding:4px 0; }
+    .box li { padding-left:6px; }
+    .box li div { grid-template-columns:1fr; }
+    .box li i { padding-right:5px; }
+  }
+</style>
+```
+
+スキル（`SKILL.md`）は、対象を探す、検査を設計する、レビューする、といった作業ごとの手順書です。npm パッケージに同梱されています。検査の実行には Vitest と fast-check も使うので、無ければ一緒に入ります[^install]。
+
+試した結果を残して使い続けると決めたら、`oracles-setup` というスキルで残りの設定をします[^setup]。`AGENTS.md`（または `CLAUDE.md`）に oracle の扱い方が追記され、次に作業するエージェントも同じ進め方に沿えるようになります。
 
 > 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
@@ -281,17 +366,9 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 そこで公式ドキュメントやスキルの記述を確認しつつ、実際に個人開発で色々溜め込んでいた題材に適用してみて、どんな対象に向いていると感じたかを書いてみます。
 
-:::message
-**とりあえず導入してから coding agent に任せる手段もあります**
-
-公式が案内している始め方は、よく知っているプロジェクトで coding agent を開き、スキルを読ませるプロンプトを 1 つ貼る、というものです[^try]。パッケージの導入もスキルが行います。
-
-> この記事の存在意義が半分無くなりそうですが、具体例の紹介も兼ねて引き続き書いてみます...
-:::
-
 ## 公式ドキュメント・スキルの記述
 
-エージェントが検査の対象を選ぶときの手順を見てみます（`oracles-explore` というスキルの文書の「2. Look around」の節[^look-around]）。書かれているのは、作業の種類ではなく、対象のコードや振る舞いの性質です。
+エージェントが検査の対象を選ぶときの手順を見てみます。
 
 ```html-embed
 <div class="slide">
@@ -311,7 +388,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
     </section>
     <section class="card">
       <svg viewBox="0 0 120 52" aria-hidden="true"><path class="bar" d="M10 12h30M10 26h12M10 40h21"/><path d="M50 26h18m-6-6 6 6-6 6"/><path class="bar on" d="M80 12h12M80 26h21M80 40h30"/></svg>
-      <b>順序やタイミングに規則がある</b>
+      <b>順序や<wbr>タイミングに<wbr>規則がある</b>
       <small>正規化の規則も含む</small>
     </section>
   </div>
@@ -339,7 +416,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
   .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
           align-items:center; gap:3px; text-align:center; background:var(--abg); }
   .card svg { height:48px; margin-bottom:4px; }
-  .card b { font-size:14px; }
+  .card b { font-size:14px; word-break:keep-all; overflow-wrap:anywhere; }
   .card small { font-size:12px; color:var(--mute); flex:1; }
   .acc { fill:var(--a); stroke:var(--a); }
   .hol { stroke:var(--a); }
@@ -371,17 +448,15 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 </style>
 ```
 
-基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
+基準は 1 文にまとめられています[^look-around]。壊れやすく、コードが込み入っており、それでも何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
 
-向いている箇所の傾向（原文では "Good signs"）も、いくつか挙げられています。振る舞いの形についてのものは、次の 3 つです[^shape]。分類ではないので、1 つの箇所に複数当てはまることもあります。
+より具体的な 3 パターンも紹介されています[^shape]。
 
 - 変換して戻したりコピーしたりしても、元と同じ内容になる（パースとシリアライズ、エンコードとデコード、コピーと比較）
 - 何度も呼び出すうちに、状態が変わっていく（キャッシュ、キューなど）
 - 順序、タイミング、正規化に規則がある
 
-残りは、不具合が起きたときの影響が大きい所を優先する、という趣旨のものなので省きます[^impact]。
-
-この記事の後半では、このうち 2 つについて、実際に当ててみた例を書きます。1 つ目の傾向については、たまたま手元にちょうどよい題材がありませんでした。
+この記事の後半では、このうち 2 つについて実際に当ててみた例を書きます。
 
 - **何度も呼び出すうちに、状態が変わっていく**
   - 将棋の盤編集・棋譜再生を兼ねた画面で、指した手順を進めたり戻したりする部分（2 つ目の題材）
@@ -484,17 +559,17 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
     .eg { display:none; }
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
-    .cols { gap:6px; padding:0 6px; }
+    .cols { gap:6px; padding:0; }
     .panel { padding:8px 6px; gap:6px; }
     h3 { font-size:13px; gap:5px; word-break:keep-all; overflow-wrap:anywhere; }
     .no { width:18px; height:18px; font-size:12px; line-height:18px; }
-    .art { padding:8px 4px; }
+    .art { padding:8px 0; }
     .gap { flex-direction:column; gap:4px; }
     .vs { transform:rotate(90deg); line-height:1; }
     .side svg { height:32px; max-width:100%; }
     .side br { display:none; }
-    .causes li { min-height:0; gap:5px; align-items:flex-start; }
-    .causes svg { width:18px; height:18px; }
+    .causes li { min-height:0; gap:4px; align-items:flex-start; }
+    .causes svg { width:16px; height:16px; }
     .causes b { font-size:12px; }
     .causes b, .causes small { word-break:keep-all; overflow-wrap:anywhere; }
     .slide .base { padding:8px 6px; font-size:13px; }
@@ -527,7 +602,7 @@ Model は law から作ります。Law の 1 文が、model の規則 1 つに�
 #### フレームワークやデータ保存先の作法に合わせている
 実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際に考慮漏れがあり、本番で不具合が起きていました。
 
-Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
+Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。
 
 #### 1 つの画面に複数機能の状態が同居している
 
@@ -545,7 +620,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 公式の文書は、例を書くテストが見逃す不具合を見つけられる理由として、誰も書き出さなかった組み合わせを生成器が試すことを挙げています[^combos]。
 
-先に挙げた公式の特徴では、「何度も呼び出すうちに変わっていく状態」が近い項目です[^sequence]。
+先に挙げた公式のパターンでは、「何度も呼び出すうちに、状態が変わっていく」が近い項目です[^sequence]。
 
 経験的には、「この場合はどうなる？」が多すぎるものがこれに当たります。一つひとつの場合の答えは簡単に言えるのに、場合の数が多くて、人が全部を思い浮かべきれないものです。
 
@@ -626,8 +701,9 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
   .slide .ng { width:18px; height:18px; margin-right:5px; vertical-align:-4px; fill:var(--w); stroke:var(--w); }
   .slide .ng path { stroke:var(--bg); stroke-width:2.5; }
   .state, .out { display:flex; align-items:center; justify-content:center; gap:10px; }
-  .state small { margin-right:6px; }
-  .slide code { display:inline-block; white-space:nowrap; padding:2px 8px; border-radius:5px; border:1.5px solid var(--c); background:none; color:var(--c);
+  .state { gap:6px; white-space:nowrap; }
+  .state small { margin-right:4px; }
+  .slide code { display:inline-block; white-space:nowrap; padding:2px 6px; border-radius:5px; border:1.5px solid var(--c); background:none; color:var(--c);
                 font:700 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
   .p2 code { border-style:dashed; }
   .screen { flex:none; width:90px; height:52px; }
@@ -927,11 +1003,12 @@ TanStack Oracles を適用し易い箇所を、自分なりに表現してみま
 [^small]: "A small model is easier to inspect. It is not correct because it is small." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L25-L26)
 [^combos]: "Oracles can find bugs that example tests miss, because the generator tries the combinations nobody wrote down." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L36-L37)
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
-[^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
 [^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
 [^replace]: "With an oracle in place, an agent can replace the machinery behind a promise (a faster algorithm, less code, a different data structure) while the oracle checks that the promise still holds." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L42-L44)
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
 [^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
+[^install]: "the minimal installs that an oracle needs to run: `@tanstack/oracles`, `fast-check`, and `vitest` when `package.json` does not list them" — [oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L173-L174)
+[^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:3d23c12243b68c75948610dfa7c7b6bac415bf8b66fd69aff1f99aa3d67faa83（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:56634f62c85a3b5cb958baeee231c25af5e3dd2ca1c8ff8a566a49c1e4c84bcf（直接編集しない） -->

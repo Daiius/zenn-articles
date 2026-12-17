@@ -27,7 +27,17 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/gapcheck.html)
 
-Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。npm パッケージには、エージェント向けの手順書（スキル、`SKILL.md`）が同梱されています。対象を探す、検査を設計する、レビューする、といった作業ごとに、エージェントの進め方が書かれたものです。
+Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。
+
+### 導入すると、どこに何が入る？
+
+公式が案内している始め方は、コーディングエージェントにプロンプトを 1 つ貼ることです[^try]。エージェントがスキルの手順に沿って、足りないパッケージの導入から、対象の調査、law の提案、検査の作成までを進めます。
+
+@[html-embed](figures/trying-tanstack-oracles-in-frontend-development/install.html)
+
+スキル（`SKILL.md`）は、対象を探す、検査を設計する、レビューする、といった作業ごとの手順書です。npm パッケージに同梱されています。検査の実行には Vitest と fast-check も使うので、無ければ一緒に入ります[^install]。
+
+試した結果を残して使い続けると決めたら、`oracles-setup` というスキルで残りの設定をします[^setup]。`AGENTS.md`（または `CLAUDE.md`）に oracle の扱い方が追記され、次に作業するエージェントも同じ進め方に沿えるようになります。
 
 > 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
@@ -37,31 +47,21 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 そこで公式ドキュメントやスキルの記述を確認しつつ、実際に個人開発で色々溜め込んでいた題材に適用してみて、どんな対象に向いていると感じたかを書いてみます。
 
-:::message
-**とりあえず導入してから coding agent に任せる手段もあります**
-
-公式が案内している始め方は、よく知っているプロジェクトで coding agent を開き、スキルを読ませるプロンプトを 1 つ貼る、というものです[^try]。パッケージの導入もスキルが行います。
-
-> この記事の存在意義が半分無くなりそうですが、具体例の紹介も兼ねて引き続き書いてみます...
-:::
-
 ## 公式ドキュメント・スキルの記述
 
-エージェントが検査の対象を選ぶときの手順を見てみます（`oracles-explore` というスキルの文書の「2. Look around」の節[^look-around]）。書かれているのは、作業の種類ではなく、対象のコードや振る舞いの性質です。
+エージェントが検査の対象を選ぶときの手順を見てみます。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/official.html)
 
-基準は 1 文にまとめられています。壊れやすく、しかも、答えを出すコードは込み入っていても、何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
+基準は 1 文にまとめられています[^look-around]。壊れやすく、コードが込み入っており、それでも何が正しい答えかは簡単に言える振る舞いを探す、というものです[^criterion]。
 
-向いている箇所の傾向（原文では "Good signs"）も、いくつか挙げられています。振る舞いの形についてのものは、次の 3 つです[^shape]。分類ではないので、1 つの箇所に複数当てはまることもあります。
+より具体的な 3 パターンも紹介されています[^shape]。
 
 - 変換して戻したりコピーしたりしても、元と同じ内容になる（パースとシリアライズ、エンコードとデコード、コピーと比較）
 - 何度も呼び出すうちに、状態が変わっていく（キャッシュ、キューなど）
 - 順序、タイミング、正規化に規則がある
 
-残りは、不具合が起きたときの影響が大きい所を優先する、という趣旨のものなので省きます[^impact]。
-
-この記事の後半では、このうち 2 つについて、実際に当ててみた例を書きます。1 つ目の傾向については、たまたま手元にちょうどよい題材がありませんでした。
+この記事の後半では、このうち 2 つについて実際に当ててみた例を書きます。
 
 - **何度も呼び出すうちに、状態が変わっていく**
   - 将棋の盤編集・棋譜再生を兼ねた画面で、指した手順を進めたり戻したりする部分（2 つ目の題材）
@@ -101,7 +101,7 @@ Model は law から作ります。Law の 1 文が、model の規則 1 つに�
 #### フレームワークやデータ保存先の作法に合わせている
 実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際に考慮漏れがあり、本番で不具合が起きていました。
 
-Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。その経緯は「まず fast-check で」の章に書きます。
+Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。
 
 #### 1 つの画面に複数機能の状態が同居している
 
@@ -119,7 +119,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 公式の文書は、例を書くテストが見逃す不具合を見つけられる理由として、誰も書き出さなかった組み合わせを生成器が試すことを挙げています[^combos]。
 
-先に挙げた公式の特徴では、「何度も呼び出すうちに変わっていく状態」が近い項目です[^sequence]。
+先に挙げた公式のパターンでは、「何度も呼び出すうちに、状態が変わっていく」が近い項目です[^sequence]。
 
 経験的には、「この場合はどうなる？」が多すぎるものがこれに当たります。一つひとつの場合の答えは簡単に言えるのに、場合の数が多くて、人が全部を思い浮かべきれないものです。
 
@@ -230,9 +230,10 @@ TanStack Oracles を適用し易い箇所を、自分なりに表現してみま
 [^small]: "A small model is easier to inspect. It is not correct because it is small." — [docs/guide.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/guide.md?plain=1#L25-L26)
 [^combos]: "Oracles can find bugs that example tests miss, because the generator tries the combinations nobody wrote down." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L36-L37)
 [^sequence]: "a cache, a queue, or other state that changes over a sequence of calls" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L275)
-[^impact]: "the most important API … code the README's examples and getting-started section show … behavior users see directly, and depend on … a promise stated strongly … a rare edge case that would bring a user's system down when it hits … code that git history shows was fixed more than once" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L265-L273)
 [^shape]: "a round trip (parse and serialize, encode and decode, copy and compare) … a cache, a queue, or other state that changes over a sequence of calls … an ordering, timing, or normalization rule" — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L274-L276)
 [^replace]: "With an oracle in place, an agent can replace the machinery behind a promise (a faster algorithm, less code, a different data structure) while the oracle checks that the promise still holds." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L42-L44)
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
 [^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
+[^install]: "the minimal installs that an oracle needs to run: `@tanstack/oracles`, `fast-check`, and `vitest` when `package.json` does not list them" — [oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L173-L174)
+[^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)

@@ -15,7 +15,7 @@
     </section>
     <section class="card">
       <svg viewBox="0 0 120 52" aria-hidden="true"><path class="bar" d="M10 12h30M10 26h12M10 40h21"/><path d="M50 26h18m-6-6 6 6-6 6"/><path class="bar on" d="M80 12h12M80 26h21M80 40h30"/></svg>
-      <b>順序やタイミングに規則がある</b>
+      <b>順序や<wbr>タイミングに<wbr>規則がある</b>
       <small>正規化の規則も含む</small>
     </section>
   </div>
@@ -43,7 +43,7 @@
   .card { border:1px solid var(--line); border-radius:12px; padding:10px 8px; display:flex; flex-direction:column;
           align-items:center; gap:3px; text-align:center; background:var(--abg); }
   .card svg { height:48px; margin-bottom:4px; }
-  .card b { font-size:14px; }
+  .card b { font-size:14px; word-break:keep-all; overflow-wrap:anywhere; }
   .card small { font-size:12px; color:var(--mute); flex:1; }
   .acc { fill:var(--a); stroke:var(--a); }
   .hol { stroke:var(--a); }
