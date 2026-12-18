@@ -2,14 +2,15 @@
 title: "TanStack Oracles をフロントエンド開発で試した話"
 emoji: "🏛️"
 type: "tech" # tech: 技術記事 / idea: アイデア
-topics: ["typescript", "testing", "tanstack", "fastcheck", "react"]
+topics: ["tanstack", "tanstackoracles", "typescript", "test", "frontend"]
 published: false
+publication_name: "chot"
 ---
 
 ## TanStack Oracles って何？
 @[card](https://tanstack.com/oracles/latest)
 
-「こう振る舞うべき」という約束（law）を決め、それを元に正しい答えを計算する小さなプログラム（model）を作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
+「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を AI または人間が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
 
 不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、公式が挙げる目的の 1 つです[^purpose]。たとえば TanStack DB の開発者は、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と書いています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
 
@@ -19,7 +20,7 @@ Law は、たとえば「容量 n のキャッシュは、最近使われた n �
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
 
-図の「手法」は、公式が組み合わせていると説明している 4 つのテスト手法[^combine]を、私が部品ごとに対応づけたものです。
+図の「手法」の札は、公式が挙げる 4 つのテスト手法[^combine]を、私の解釈で部品に対応づけたものです。
 
 ```html-embed
 <div class="slide">
@@ -373,7 +374,7 @@ import { resolveInitialHistory } from '../initialHistory' // 検査対象のコ�
 const historyArb = fc.record({ /* 略 */ })
 
 // Model: 入力だけから、表示するシード値を予想する。検査対象のコードは呼ばない
-const model = (plan: Plan): Expected => { /* 略 */ }
+const model = (plan: Plan): Expected => { /* 略: 実例は後半の題材の節に載せます */ }
 
 // Driver: 検査対象のコードを実際に呼び、結果を記録する
 const driver = (plan: Plan, observe: (checkpoint: string, value: unknown) => void) => {
@@ -388,6 +389,8 @@ const check = (plan: Plan, observations: ReadonlyArray<Observation>, expected: E
   return pass
 }
 
+// Vitest のテストを自動で登録する（describe や test は自分で書かない）。
+// 各テストが入力を生成し、1 件ごとに driver → model → check を呼ぶ
 oracleProperty({
   id: 'history-one-content',
   // この oracle が受け持つコード。Gap check はここを壊して試す
@@ -411,7 +414,7 @@ oracleProperty({
 })
 ```
 
-`law` には、約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。
+`law` には、約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。Model の中身は、後半の題材ごとに例を載せます。
 
 > 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
@@ -522,7 +525,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ## 実際に適用し易いと感じた箇所
 
-ここから先の 3 つは、この一覧を写したものではなく、個人開発の Web アプリに当ててみて感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
+ここから先の 3 つは個人開発の Web アプリに適用して感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
 ```html-embed
 <div class="slide">
@@ -646,20 +649,25 @@ Model は law から作ります。Law の 1 文が、model の規則 1 つに�
 
 経験的に向いていそうと思ったのは、law には現れない要求（速さ、保存先、フレームワークとの接続など）に応えるために、コードが複雑になっているものです。Model はそうした要求を無視できるので、単純に書けます。
 
-複雑さの元によって、次のような形に分かれます。
+具体的な例を折り畳みの中で挙げてみています。
 
-#### パフォーマンスのため工夫をしている（公式の例）
+:::details コードが複雑になる具体的な原因の例...
+#### ・パフォーマンスのため工夫をしている（公式の例）
 
 公式の文書が挙げている例です。優先度の高い未完了のタスクを 10 件、常に最新に保つ機能に対して、model はタスクを素の `Map` に持ち、絞り込み、並べ替えて、先頭の 10 件を取るだけです[^map]。
 
 本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。Model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
 
-#### フレームワークやデータ保存先の作法に合わせている
+---
+
+#### ・フレームワークやデータ保存先の作法に合わせている
 実装がフレームワークやデータ保存先の都合に沿って書かれているものです。この記事の 1 つ目の題材では、React のフックの中で localStorage と URL から現在の状態を組み立てる際に考慮漏れがあり、本番で不具合が起きていました。
 
 Model はフックも localStorage も URL も持たず、素のデータだけで書けます。そのためにはまず規則をフックの外へ出す必要がありました。
 
-#### 1 つの画面に複数機能の状態が同居している
+---
+
+#### ・1 つの画面に複数機能の状態が同居している
 
 1 つの振る舞いが、別の状態と絡みながら実装されているものです。2 つ目の題材の将棋の盤では、指した手順が、駒の選択や読み筋の再生と一緒に動いていました。
 
@@ -670,6 +678,7 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 対処として挙げられているのは、law ごとに model を分けることです。1 つの law に、それを予想するのに要る最小の状態だけを持たせます[^node]。
 
 ただし、小さければ正しいとは書いていません。小さい model は点検しやすいだけです[^small]。
+:::
 
 ### 取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない箇所
 
@@ -677,19 +686,19 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 先に挙げた公式のパターンでは、「何度も呼び出すうちに、状態が変わっていく」が近い項目です[^sequence]。
 
-経験的には、「この場合はどうなる？」が多すぎるものがこれに当たります。一つひとつの場合の答えは簡単に言えるのに、場合の数が多くて、人が全部を思い浮かべきれないものです。
+経験的に当てはまりそうな気がするのはこの例です：
 
-- 例: 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ名前の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ
-- Model には、場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれていませんでした
+- 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ id の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ全パターン
+  - Model には場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれないかもしれません
 
 ## 実際にフロントエンド開発で当ててみた例
 
-個人開発の Web アプリ 2 つから、1 つずつ取り上げます。TanStack Oracles をこの部分に導入することで、見落としていたバグと不要な処理が見つかりました。
+個人開発の Web アプリ 2 つから、1 つずつ取り上げます。TanStack Oracles を下記の部分に導入することで、**見落としていたバグと不要な処理が見つかりました**。
 
 ### 1 つ目の題材: 起動時のランダムコンテンツの決定
 
 表示に使う状態が localStorage、URL、React の state に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
-それぞれのデータが欠けていたり、食い違ったりしたときにどうするかのパターンを網羅できていませんでした......。
+それぞれのデータが欠けていたり、食い違ったりしたときにどうするかのパターンを網羅できていませんでした。
 
 ```html-embed
 <div class="slide">
@@ -864,6 +873,34 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 </style>
 ```
 
+Model のうち、起動時に表示するシード値を予想する部分は次のとおりです（コメントは説明のために足しました）。
+
+```ts
+// step(記録, 記録の中の位置, シェアされたシード値, 新しく生成したか, 当てはまった規則の名前)
+const initial = (plan: Plan): Step => {
+  const { kind, value } = plan.stored
+  const has = kind === 'ok' && value.seeds.length > 0 // 読めて、空でない記録がある
+
+  // URL のシード値が記録の中にある → 記録の位置のまま表示する
+  if (has && plan.urlSeed !== null && value.seeds.includes(plan.urlSeed))
+    return step(value.seeds, value.currentIndex, null, false, 'url-in-history')
+  // URL のシード値が記録に無い → シェアされたコンテンツとして表示し、記録は変えない
+  if (has && plan.urlSeed !== null)
+    return step(value.seeds, value.currentIndex, plan.urlSeed, false, 'opened-shared')
+  // URL にシード値が無い → 記録の位置のコンテンツを表示する
+  if (has) return step(value.seeds, value.currentIndex, null, false, 'opened-history')
+
+  // ここから下は、記録が無い・読めない・空の場合
+  if (plan.urlSeed !== null) return step([], -1, plan.urlSeed, false, 'opened-shared-no-history')
+  // 記録も URL のシード値も無い → 新しく引いたシード値 1 件で始める
+  return step([plan.initialDraw], 0, null, false, 'opened-fresh')
+}
+```
+
+Model は特別な仕組みではなく、law を場合分けとして素直に書いた普通の関数です。検査対象のコードは呼ばず、入力だけから答えを出します。見落としていたのは、最後の行の場合（記録も URL のシード値も無い）です。
+
+なお、この部分に限ると、直した後の本番の関数も同じ 5 つの場合分けで、model とほぼ同じ形です。Model がいつも本番よりずっと短くなるわけではありません。その場合でも、law から別々に書いた 2 つを大量の入力で突き合わせることに意味があります。
+
 そのうえで、起動時の修正だけを元に戻して試した結果が次のとおりです。
 
 - **ランダムに生成した入力だけの場合**: 100 件ずつの検査を、乱数を変えて 40 回走らせると、13 回で law 違反を検出しました。1 回あたり約 3 割なので、10 回走らせれば、一度も検出できない確率は約 2% まで下がる計算です
@@ -1021,25 +1058,50 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 </style>
 ```
 
+Model では、law の 1 文が規則 1 つになります。盤のマスを選んだときの model から、好きに動かせるモードの部分を抜き出すと次のとおりです（コメントは説明のために足しました）。
+
+```ts
+const tapSquare = (m: MSession, q: SquareRef): MSession => {
+  const s = cur(m); // 今の局面
+  const sel = m.sel; // 選んでいる駒
+
+  // 何も選んでいない → 駒のあるマスなら、その駒を選ぶ
+  if (sel === null) return pieceAt(s, q) ? { ...m, sel: { kind: 'square', square: q } } : m;
+  // 選んでいる駒のマスをもう一度選んだ → 選択を解く
+  if (sel.kind === 'square' && same(sel.square, q)) return { ...m, sel: null };
+  // Law「玉のいるマスへは動かせない」: 局面は変えずに、選択だけを解く
+  if (m.mode === 'free' && isKingAt(s, q)) return { ...m, sel: null };
+
+  // 略: 選んでいる駒をそのマスへ動かした局面を、手順に積む
+};
+```
+
+Model が持つのは、モード、局面の手順、その中の位置、選んでいる駒などです。画面の描画や、読み筋の再生、評価の表示といった同じ画面の別の機能は出てきません。
+
 ## まとめ
 
-TanStack Oracles を適用し易い箇所を、自分なりに表現してみました：
+TanStack Oracles を適用し易い箇所を、自分なりに解釈してみました：
 
-- **素朴な短い実装と比べて、コードが複雑になっている箇所**: 複数の場所に分かれた状態から、表示する内容を決める処理など
-- **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**: いろいろな順番で操作できる盤など
+- **素朴な短い実装と比べて、コードが複雑になっている箇所**:
+  複数の場所に分かれた状態から、表示する内容を決める処理など
+- **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**:
+  いろいろな順番で操作できる、複数モードや機能が同居する UI など
 
-フロントエンド開発で当てはまるケースを 2 つ紹介しました。
+個人開発で実際に適用してみたケースを 2 つ紹介しました：
 
-- 起動時のコンテンツの決定
-- 将棋の盤で駒を自由に動かす操作
+- **起動時のランダムコンテンツの決定**
+- **将棋の盤で駒を自由に動かす操作**
 
-そこで気付いた良かったことは 3 つあります。
+そこで気付いた利点は 3 つあります：
 
-- **テストケースの考慮漏れを減らせる**: 題材 1 は組み合わせの漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。1 回の検査で必ず見つかるとは限りませんが、自分で例を思い付けなくても、繰り返すうちに見つけられます
-- **仕様の曖昧な部分に気付ける**: law を書くには、「この場合はどう振る舞うべきか」を決める必要があります。検査を組み立てるのはコーディングエージェントに任せられても、ここは人が決めるところでした
-- **不要なコードが見つかる**: gap check のおかげで、起こらない場合に備えたコードを消せました
+- **テストケースの考慮漏れを減らせる**:
+  題材 1 はパターンの考慮漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。確率的に稀なパターンだと 1 回の検査で必ず見つかるとは限りませんが、コードを読むだけでは AI も見落とすような場合に、気付きやすそうです
+- **仕様の曖昧な部分に気付ける**:
+  law を書くには、「この場合はどう振る舞うべきか」を決める必要があります。検査を組み立てるのはコーディングエージェントに任せられても、ここは人が決めるところでした
+- **不要なコードが見つかる**:
+  gap check のおかげで、起こらない場合に備えた冗長なコードを消せました
 
-まずは、「この場合はどうなる？」と聞かれてすぐに答えられない処理を 1 つ選び、law を 1 文で書いてみるのがよいと思います。
+「この部分は全てのケースを考慮できていますか？」と聞かれて自信が無い方は、ぜひ試してみてはいかがでしょうか？
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
@@ -1067,4 +1129,4 @@ TanStack Oracles を適用し易い箇所を、自分なりに表現してみま
 [^install]: "the minimal installs that an oracle needs to run: `@tanstack/oracles`, `fast-check`, and `vitest` when `package.json` does not list them" — [oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L173-L174)
 [^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:aa32b1cdd61e3741a3122c2321e8c2712eabe3172f17d01614f4304233e11a00（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:3b4cd6c77b9380a4ce1c16e59acece6f106be4ee9f8698f456eff17cacd0755a（直接編集しない） -->
