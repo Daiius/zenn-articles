@@ -10,7 +10,7 @@ publication_name: "chot"
 ## TanStack Oracles って何？
 @[card](https://tanstack.com/oracles/latest)
 
-「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を AI または人間が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
+「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を AI が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
 
 不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、公式が挙げる目的の 1 つです[^purpose]。たとえば TanStack DB の開発者は、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と書いています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
 
@@ -19,8 +19,6 @@ publication_name: "chot"
 Law は、たとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
-
-図の「手法」の札は、公式が挙げる 4 つのテスト手法[^combine]を、私の解釈で部品に対応づけたものです。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/flow.html)
 
@@ -32,7 +30,7 @@ Law を決めるのは人で、検査を組み立てるのはコーディング�
 
 ### 導入すると、どこに何が入る？
 
-公式が案内している始め方は、コーディングエージェントにプロンプトを 1 つ貼ることです[^try]。エージェントがスキルの手順に沿って、足りないパッケージの導入から、対象の調査、law の提案、検査の作成までを進めます。
+公式が案内している始め方は、コーディングエージェントにプロンプトを 1 つ貼ることです[^try]。エージェントがスキルの手順に沿って、足りないパッケージの導入 → 対象の調査 → law の提案 → 検査の作成までを進めます。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/install.html)
 
@@ -44,8 +42,10 @@ Law を決めるのは人で、検査を組み立てるのはコーディング�
 
 検査は、名前に `oracle` を含むテストファイル（oracle ファイル）に書かれます。中身は、`oracleProperty` に law・入力の生成・model・driver・check を別々の部品として渡す形です[^parts]。
 
-後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出すと次のとおりです（実際は約 650 行あります）。
+後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出したものを折り畳みの中に示します。
+law や model の定義 + fast-check の入力自動生成の仕組み + vitest テストケース自動生成関数、といったところです。
 
+:::details 生成される *.oracle.test.ts の概要
 ```ts
 import fc from 'fast-check'
 import { differs, oracleProperty, pass, type Observation } from '@tanstack/oracles'
@@ -94,6 +94,7 @@ oracleProperty({
   // 略: resolve、reached、calibrations
 })
 ```
+:::
 
 `law` には、約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。Model の中身は、後半の題材ごとに例を載せます。
 
@@ -235,6 +236,7 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 Model のうち、起動時に表示するシード値を予想する部分は次のとおりです（コメントは説明のために足しました）。
 
+:::details 題材 1 の model 定義
 ```ts
 // step(記録, 記録の中の位置, シェアされたシード値, 新しく生成したか, 当てはまった規則の名前)
 const initial = (plan: Plan): Step => {
@@ -256,6 +258,7 @@ const initial = (plan: Plan): Step => {
   return step([plan.initialDraw], 0, null, false, 'opened-fresh')
 }
 ```
+:::
 
 Model は特別な仕組みではなく、law を場合分けとして素直に書いた普通の関数です。検査対象のコードは呼ばず、入力だけから答えを出します。見落としていたのは、最後の行の場合（記録も URL のシード値も無い）です。
 
@@ -287,6 +290,7 @@ Model は特別な仕組みではなく、law を場合分けとして素直に�
 
 Model では、law の 1 文が規則 1 つになります。盤のマスを選んだときの model から、好きに動かせるモードの部分を抜き出すと次のとおりです（コメントは説明のために足しました）。
 
+:::details 題材 2 の model 定義
 ```ts
 const tapSquare = (m: MSession, q: SquareRef): MSession => {
   const s = cur(m); // 今の局面
@@ -302,6 +306,7 @@ const tapSquare = (m: MSession, q: SquareRef): MSession => {
   // 略: 選んでいる駒をそのマスへ動かした局面を、手順に積む
 };
 ```
+:::
 
 Model が持つのは、モード、局面の手順、その中の位置、選んでいる駒などです。画面の描画や、読み筋の再生、評価の表示といった同じ画面の別の機能は出てきません。
 
@@ -314,7 +319,7 @@ TanStack Oracles を適用し易い箇所を、自分なりに解釈してみま
 - **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**:
   いろいろな順番で操作できる、複数モードや機能が同居する UI など
 
-個人開発で実際に適用してみたケースを 2 つ紹介しました：
+個人開発でフロントエンドに実際に適用してみたケースを 2 つ紹介しました：
 
 - **起動時のランダムコンテンツの決定**
 - **将棋の盤で駒を自由に動かす操作**
