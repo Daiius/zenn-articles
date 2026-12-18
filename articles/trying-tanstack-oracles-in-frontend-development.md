@@ -10,7 +10,7 @@ publication_name: "chot"
 ## TanStack Oracles って何？
 @[card](https://tanstack.com/oracles/latest)
 
-「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を AI が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
+「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を主に AI が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
 
 不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、公式が挙げる目的の 1 つです[^purpose]。たとえば TanStack DB の開発者は、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と書いています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
 
@@ -1134,4 +1134,4 @@ TanStack Oracles を適用し易い箇所を、自分なりに解釈してみま
 [^install]: "the minimal installs that an oracle needs to run: `@tanstack/oracles`, `fast-check`, and `vitest` when `package.json` does not list them" — [oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L173-L174)
 [^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:1269a05fb7026602bc60efc2089082254041d067ec03f5771a283c4fb0f0c076（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:b2b6dc01a5a91681b44de433a205a06b6d4f244063aa109a109542e5799140f1（直接編集しない） -->
