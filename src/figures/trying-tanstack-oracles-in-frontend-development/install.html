@@ -1,0 +1,69 @@
+<div class="slide">
+  <h2>導入すると、どこに何が入るか</h2>
+  <section class="try">
+    <h3>まず試すとき</h3>
+    <div class="box">
+      <p><code>node_modules/<wbr>@tanstack/oracles/</code><small>npm パッケージ</small></p>
+      <ul>
+      <li><div><code>skills/</code><small>エージェントの手順書</small></div><i></i><span>エージェントが読んで<wbr>作業を進める</span></li>
+      <li><div><code>oracleProperty</code><small>検査を登録する関数</small></div><i></i><span>下のテストで使う</span></li>
+      <li><div><code>oracle-gaps</code><small>コマンド</small></div><i></i><span>検査と gap check を<wbr>実行する</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <p><b>テストの置き場所</b></p>
+      <ul>
+      <li><div><code>*.oracle.test.ts</code><small>law・model・比較など</small></div><i></i><span>エージェントが書き、<wbr>Vitest の上で動く</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="keep">
+    <h3><b>＋</b>続けて使うとき</h3>
+    <div class="box">
+      <ul>
+      <li><div><code>AGENTS.md</code><small>oracle の扱い方</small></div><i></i><span>次に作業する<wbr>エージェントが読む</span></li>
+      <li><div><b>ESLint の設定</b><small>oracle 用の規則</small></div><i></i><span>oracle の書き方の<wbr>誤りを見つける</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#e4eaf1; --a:#1d5fc4; --abg:#eef4fd; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#1b2530; --a:#8ec0ff; --abg:#15263b; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide ul, .slide li { margin:0; padding:0; list-style:none; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  section { border-radius:12px; padding:8px 10px 10px; display:flex; flex-direction:column; gap:8px; }
+  .try { background:var(--abg); } .keep { background:var(--base); }
+  .slide h3 { font-size:15px; text-align:center; color:var(--a); }
+  .slide .keep h3 { color:var(--text); }
+  .keep h3 b { font-weight:400; margin-right:2px; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; }
+  .box p { padding-bottom:4px; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
+  .slide code { padding:0; background:none; color:inherit; font:700 13px ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans JP",monospace; }
+  .box small { font-size:12px; color:var(--mute); }
+  .box li { display:grid; grid-template-columns:1fr 34px 1fr; align-items:center; padding:5px 0; }
+  .box li { padding-left:14px; }
+  .box p + ul li { border-top:1px solid var(--line); }
+  .box ul li + li { border-top:1px solid var(--line); }
+  .box li div { display:grid; grid-template-columns:142px 1fr; align-items:baseline; }
+  .box li i { display:flex; align-items:center; padding-right:10px; color:var(--mute); }
+  .box li i::before { content:""; flex:1; height:2px; background:currentColor; }
+  .box li i::after { content:""; border-left:7px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; }
+  .box li span { word-break:keep-all; overflow-wrap:anywhere; }
+  .box small { word-break:keep-all; overflow-wrap:anywhere; }
+  @media (max-width:640px) {
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    section { padding:6px; gap:6px; }
+    .slide h3 { font-size:14px; }
+    .box { padding:4px 8px; font-size:12px; }
+    .slide code { font-size:12px; }
+    .box li { grid-template-columns:1.1fr 22px 1fr; padding:4px 0; }
+    .box li { padding-left:6px; }
+    .box li div { grid-template-columns:1fr; }
+    .box li i { padding-right:5px; }
+  }
+</style>

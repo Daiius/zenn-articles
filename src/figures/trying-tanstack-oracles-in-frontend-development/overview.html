@@ -1,0 +1,105 @@
+<div class="slide">
+  <h2>TanStack Oracles を当てやすかった箇所</h2>
+  <div class="stack">
+  <div class="cols">
+    <section class="panel p1">
+      <h3><span class="no">1</span>様々な要求のため、<wbr>コードが複雑</h3>
+      <div class="art gap">
+        <div class="side">
+          <svg viewBox="0 0 60 52" aria-hidden="true"><path d="M4 26h14M42 26h14"/><rect class="acc" x="18" y="17" width="24" height="18" rx="4"/></svg>
+          <span>正しい答えは<br>短く言える</span>
+        </div>
+        <div class="vs">⇔</div>
+        <div class="side">
+          <svg viewBox="0 0 186 52" aria-hidden="true"><path d="M2 26h12M172 26h12"/><rect class="acc" x="14" y="2" width="158" height="48" rx="7"/><path class="in" d="M14 26h11M161 26h11"/><g class="in" transform="translate(21 3)"><ellipse cx="13" cy="15" rx="9" ry="3"/><path d="M4 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M22 23h10M52 23h8M80 23h8M108 23h14"/><rect x="32" y="15" width="20" height="16" rx="3"/><path d="m60 23 10-9 10 9-10 9z"/><rect x="88" y="15" width="20" height="16" rx="3"/><ellipse cx="131" cy="15" rx="9" ry="3"/><path d="M122 15v14c0 1.7 4 3 9 3s9-1.3 9-3V15"/><path d="M98 15V6H42v9M70 32v8h61v-8"/></g></svg>
+          <span>実装は<br>込み入っている</span>
+        </div>
+      </div>
+      <p class="lead">複雑になる理由</p>
+      <ul class="causes">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div><b>パフォーマンスの工夫</b><small>上位 10 件のタスク（公式の例）</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><div><b>フレームワークや<wbr>保存先の作法</b><small>履歴の読み直し</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><div><b>複数機能の<wbr>状態が同居</b><small>将棋の盤で手順を<wbr>進める・戻す</small></div></li>
+      </ul>
+    </section>
+    <section class="panel p2">
+      <h3><span class="no">2</span>パターンが多く、<wbr>網羅しきれない</h3>
+      <div class="art gap">
+        <div class="side">
+          <svg viewBox="0 -4 60 52" aria-hidden="true"><circle class="mine" cx="10.7" cy="5.5" r="4.5"/><circle class="mine" cx="40.7" cy="16.5" r="4.5"/><circle class="mine" cx="23.6" cy="27.5" r="4.5"/><circle class="mine" cx="53.6" cy="38.5" r="4.5"/></svg>
+          <span>人が書く<br>テストケース</span>
+        </div>
+        <div class="vs">⇔</div>
+        <div class="side">
+          <svg viewBox="0 -4 154 52" aria-hidden="true"><defs><pattern id="d" width="11" height="11" patternUnits="userSpaceOnUse"><circle class="rest" cx="5.5" cy="5.5" r="3.5"/></pattern></defs><rect width="154" height="44" fill="url(#d)" stroke="none"/><circle class="mine on" cx="27.5" cy="5.5" r="4"/><circle class="mine on" cx="104.5" cy="16.5" r="4"/><circle class="mine on" cx="60.5" cy="27.5" r="4"/><circle class="mine on" cx="137.5" cy="38.5" r="4"/></svg>
+          <span>生成器が試す<br>組み合わせ</span>
+        </div>
+      </div>
+      <p class="lead">パターンが増える理由<span class="eg">（例: 端末とサーバの同期）</span></p>
+      <ul class="causes one">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg><div><b>順序の入れ替わり</b><small>別の端末やタブが<wbr>先に同期していた</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><div><b>データの重複</b><small>同じ名前の記録が<wbr>両方にあった</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="4 4"/></svg><div><b>値の欠け</b><small>記録の日時が<wbr>分からなかった</small></div></li>
+      </ul>
+    </section>
+  </div>
+  <p class="base"><small>前提</small>単体テストしやすい構成になっている</p>
+  </div>
+</div>
+<style>
+  html { --bg:#fff; --text:#1c2733; --mute:#5b6b7b; --line:#d5dfe8; --base:#cbd6e1;
+         --a1:#1d5fc4; --a1bg:#eef4fd; --a2:#b4530a; --a2bg:#fdf3e7; }
+  html[data-theme="dark"] { --bg:#10161d; --text:#e6edf3; --mute:#9fb0c0; --line:#34424f; --base:#2c3b49;
+         --a1:#8ec0ff; --a1bg:#15263b; --a2:#ffbf80; --a2bg:#33230f; }
+  body { margin:0; background:var(--bg); }
+  .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
+           font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  .slide h2, .slide h3, .slide p, .slide ul { margin:0; padding:0; }
+  h2 { font-size:20px; letter-spacing:.02em; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:0 14px; }
+  .panel { border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; border:1px solid var(--line); }
+  .stack .panel { border-radius:12px 12px 0 0; border-bottom:0; }
+  .p1 { --a:var(--a1); background:var(--a1bg); }
+  .p2 { --a:var(--a2); background:var(--a2bg); }
+  h3 { font-size:15px; display:flex; gap:8px; align-items:flex-start; }
+  .no { flex:none; width:22px; height:22px; border-radius:50%; background:var(--a); color:var(--bg);
+        font-size:13px; text-align:center; line-height:22px; }
+  svg { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .art { background:var(--bg); border-radius:8px; padding:8px; }
+  .gap { display:flex; align-items:center; justify-content:center; gap:8px; }
+  .side { display:flex; flex-direction:column; align-items:center; font-size:12px; text-align:center; color:var(--mute); }
+  .side svg { height:44px; }
+  .side .acc { fill:var(--a); stroke:var(--a); }
+  .side .in { stroke:var(--bg); }
+  .vs { color:var(--mute); font-size:16px; }
+  .side .rest { fill:var(--a); stroke:none; opacity:.6; }
+  .side .mine { fill:var(--text); stroke:none; }
+  .side .on { stroke:var(--bg); stroke-width:1.5; }
+  .lead { font-size:12px; color:var(--mute); }
+  .causes { list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .causes li { display:flex; align-items:center; gap:8px; min-height:36px; }
+  .causes svg { flex:none; width:22px; height:22px; stroke:var(--a); }
+  .causes b { display:block; font-size:13px; }
+  .causes small { display:block; font-size:12px; color:var(--mute); }
+  .slide .base { background:var(--base); border-radius:4px 4px 10px 10px; padding:10px 12px; font-size:15px; font-weight:700; text-align:center; }
+  .base small { margin-right:10px; font-size:12px; font-weight:400; }
+  @media (max-width:640px) {
+    .eg { display:none; }
+    .slide { padding:8px; gap:6px; }
+    h2 { font-size:16px; }
+    .cols { gap:6px; padding:0; }
+    .panel { padding:8px 6px; gap:6px; }
+    h3 { font-size:13px; gap:5px; word-break:keep-all; overflow-wrap:anywhere; }
+    .no { width:18px; height:18px; font-size:12px; line-height:18px; }
+    .art { padding:8px 0; }
+    .gap { flex-direction:column; gap:4px; }
+    .vs { transform:rotate(90deg); line-height:1; }
+    .side svg { height:32px; max-width:100%; }
+    .side br { display:none; }
+    .causes li { min-height:0; gap:4px; align-items:flex-start; }
+    .causes svg { width:16px; height:16px; }
+    .causes b { font-size:12px; }
+    .causes b, .causes small { word-break:keep-all; overflow-wrap:anywhere; }
+    .slide .base { padding:8px 6px; font-size:13px; }
+  }
+</style>
