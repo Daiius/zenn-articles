@@ -358,6 +358,61 @@ Law を決めるのは人で、検査を組み立てるのはコーディング�
 
 試した結果を残して使い続けると決めたら、`oracles-setup` というスキルで残りの設定をします[^setup]。`AGENTS.md`（または `CLAUDE.md`）に oracle の扱い方が追記され、次に作業するエージェントも同じ進め方に沿えるようになります。
 
+### Oracle ファイルはどんな構成？
+
+検査は、名前に `oracle` を含むテストファイル（oracle ファイル）に書かれます。中身は、`oracleProperty` に law・入力の生成・model・driver・check を別々の部品として渡す形です[^parts]。
+
+後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出すと次のとおりです（実際は約 650 行あります）。
+
+```ts
+import fc from 'fast-check'
+import { differs, oracleProperty, pass, type Observation } from '@tanstack/oracles'
+import { resolveInitialHistory } from '../initialHistory' // 検査対象のコード
+
+// 入力の生成: 起動時の状態（記録と URL のシード値）と、その後の操作の列
+const historyArb = fc.record({ /* 略 */ })
+
+// Model: 入力だけから、表示するシード値を予想する。検査対象のコードは呼ばない
+const model = (plan: Plan): Expected => { /* 略 */ }
+
+// Driver: 検査対象のコードを実際に呼び、結果を記録する
+const driver = (plan: Plan, observe: (checkpoint: string, value: unknown) => void) => {
+  const state = resolveInitialHistory(/* 略 */)
+  observe('step 0', /* 略: 表示するシード値 */)
+  // 略: 操作を 1 つずつ適用し、そのたびに記録する
+}
+
+// Check: 記録と model の予想を比べる。Law 違反を報告できるのはここだけ
+const check = (plan: Plan, observations: ReadonlyArray<Observation>, expected: Expected) => {
+  // 略: 食い違いがあれば differs(...) の結果を返す
+  return pass
+}
+
+oracleProperty({
+  id: 'history-one-content',
+  // この oracle が受け持つコード。Gap check はここを壊して試す
+  owns: ['src/lib/initialHistory.ts#resolveInitialHistory'],
+  law: {
+    statement: 'どの起動時の状態と操作の列についても、表示するシード値は model の予想する整数に一致する。',
+    authority: '2026-12-09 の決定: 空の記録は記録が無いのと同じに扱い、表示するコンテンツを必ず 1 つに決める',
+    limits: 'localStorage・URL・React との接続は見ない。',
+  },
+  histories: {
+    arbitrary: historyArb,
+    runs: 100, // 生成する入力の数
+    fixedSeeds: [20261209], // 毎回同じ入力を再現するための乱数の種
+    constructed: [/* 略: 必ず試す入力 */],
+    states: [/* 略: 入力が到達すべき状態 */],
+  },
+  model,
+  driver,
+  check,
+  // 略: resolve、reached、calibrations
+})
+```
+
+`law` には、約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。
+
 > 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
 ## TanStack Oracles、どこにどう使えるの？
@@ -629,12 +684,12 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 ## 実際にフロントエンド開発で当ててみた例
 
-個人開発の Web アプリ 2 つから、1 つずつ取り上げます。どちらでも、見落としていたバグと、不要な処理が見つかりました。
+個人開発の Web アプリ 2 つから、1 つずつ取り上げます。TanStack Oracles をこの部分に導入することで、見落としていたバグと不要な処理が見つかりました。
 
-### 1 つ目の題材: 起動時のコンテンツの決定
+### 1 つ目の題材: 起動時のランダムコンテンツの決定
 
-表示に使う状態が、localStorage、URL、React の state に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
-それぞれのデータが欠けていたり、食い違ったりしたときにどうするかが、決まりきっていませんでした。
+表示に使う状態が localStorage、URL、React の state に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
+それぞれのデータが欠けていたり、食い違ったりしたときにどうするかのパターンを網羅できていませんでした......。
 
 ```html-embed
 <div class="slide">
@@ -733,9 +788,9 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 </style>
 ```
 
-シード値からランダムなコンテンツを生成して、画面に 1 つずつ表示するアプリです。同じシード値からは、いつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
+対象の Web アプリは、シード値からランダムなコンテンツを生成して画面に 1 つずつ表示するものです。同じシード値からはいつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
 
-起動時は、この 2 つから表示するシード値を決めます。記録が空で URL にもシード値が無いと、表示するシード値が `undefined` になり、それを受け取った生成処理が無限ループになっていました。単純なテストケースの漏れですが、当時はこの組み合わせを思い付けていませんでした。この組み合わせは最初からあったのではなく、シェア機能を変えたときに生まれ、約 10 か月気づかないままでした。
+起動時はこの 2 つから表示するシード値を決めます。記録が空で URL にもシード値が無いと、表示するシード値が `undefined` になり、それを受け取った生成処理が無限ループになっていました。単純なテストケースの漏れですが、機能追加の際にこの組み合わせが起こりうる状況となってから、約 10 か月気づかないままでした。
 
 修正前のコードから、該当する部分を抜き出すと次のとおりです。
 
@@ -1007,8 +1062,9 @@ TanStack Oracles を適用し易い箇所を、自分なりに表現してみま
 [^replace]: "With an oracle in place, an agent can replace the machinery behind a promise (a faster algorithm, less code, a different data structure) while the oracle checks that the promise still holds." — [docs/intro.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/intro.md?plain=1#L42-L44)
 [^law-example]: "A cache of capacity `n` keeps the `n` most recently used keys." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L45)
 [^look-around]: [skills/oracles-explore/SKILL.md の「2. Look around」](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L247)
+[^parts]: "`oracleProperty` takes these as separate parts: `law`, `histories`, `model`, `driver`, and `check`. Only the check can report a violation." — [docs/oracle-checklist.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/oracle-checklist.md?plain=1#L95-L97)
 [^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
 [^install]: "the minimal installs that an oracle needs to run: `@tanstack/oracles`, `fast-check`, and `vitest` when `package.json` does not list them" — [oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L173-L174)
 [^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:56634f62c85a3b5cb958baeee231c25af5e3dd2ca1c8ff8a566a49c1e4c84bcf（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:aa32b1cdd61e3741a3122c2321e8c2712eabe3172f17d01614f4304233e11a00（直接編集しない） -->
