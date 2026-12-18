@@ -16,9 +16,9 @@ publication_name: "chot"
 
 ### どんな仕組みか？
 
-Law は、たとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
+Law はたとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
 
-検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式を、公式は oracle と呼んでいます[^oracle-term]。
+検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式が oracle です[^oracle-term]。テストの結果が正しいかを判定する仕組みを指す、以前からある用語 "test oracle" に由来します[^test-oracle]。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/flow.html)
 
@@ -40,10 +40,10 @@ Law を決めるのは人で、検査を組み立てるのはコーディング�
 
 ### Oracle ファイルはどんな構成？
 
-検査は、名前に `oracle` を含むテストファイル（oracle ファイル）に書かれます。中身は、`oracleProperty` に law・入力の生成・model・driver・check を別々の部品として渡す形です[^parts]。
+検査は `*.oracle.test.ts` に書かれます。中身は `oracleProperty` に law・入力の生成・model・driver・check を別々の部品として渡す形です[^parts]。
 
 後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出したものを折り畳みの中に示します。
-law や model の定義 + fast-check の入力自動生成の仕組み + vitest テストケース自動生成関数、といったところです。
+Law や model の定義 + fast-check の入力自動生成の仕組み + vitest テストケース自動生成関数、といったところです。
 
 :::details 生成される *.oracle.test.ts の概要
 ```ts
@@ -96,15 +96,15 @@ oracleProperty({
 ```
 :::
 
-`law` には、約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。Model の中身は、後半の題材ごとに例を載せます。
+`law` には約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。Model の例は後半の題材ごとに載せます。
 
 > 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
 ## TanStack Oracles、どこにどう使えるの？
 
-Law、Model といった概念を押さえても、**「じゃあ例えばフロントエンド開発ではどこに使えるの？」と言われるとピンと来づらい印象です。**
+Law、model、oracle といった概念を押さえても、**「じゃあフロントエンド開発ではどこに使えるの？」と言われるとピンと来づらい印象です。**
 
-そこで公式ドキュメントやスキルの記述を確認しつつ、実際に個人開発で色々溜め込んでいた題材に適用してみて、どんな対象に向いていると感じたかを書いてみます。
+そこで公式ドキュメントやスキルの記述を確認しつつ、個人開発の Web アプリケーションを題材に適用してみて、どんな対象に向いていると感じたかを書いてみます。
 
 ## 公式ドキュメント・スキルの記述
 
@@ -120,7 +120,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 - 何度も呼び出すうちに、状態が変わっていく（キャッシュ、キューなど）
 - 順序、タイミング、正規化に規則がある
 
-この記事の後半では、このうち 2 つについて実際に当ててみた例を書きます。
+この記事の後半ではこのうち 2 つについて実際に当ててみた例を書きます。
 
 - **何度も呼び出すうちに、状態が変わっていく**
   - 将棋の盤編集・棋譜再生を兼ねた画面で、指した手順を進めたり戻したりする部分（2 つ目の題材）
@@ -129,7 +129,7 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 対象の性質とは別に、oracle を用意しておくと進めやすくなる作業も 1 つ書かれています。実装の差し替えです。Oracle があれば、law を守っているか検査しながら、コードの中身を差し替えられます（より速いアルゴリズムや、別のデータ構造にするなど）[^replace]。
 
-## 実際に適用し易いと感じた箇所
+## 適用しやすく感じた箇所
 
 ここから先の 3 つは個人開発の Web アプリに適用して感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
@@ -143,9 +143,9 @@ Law、Model といった概念を押さえても、**「じゃあ例えばフロ
 
 ### 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
 
-公式の基準にあった「何が正しい答えかは簡単に言える」の、簡単に言えるものが law です。Law は、本番のコードを読まなくても結果を予想できるように書いた、約束の文です[^law]。
+公式の基準にあった「何が正しい答えかは簡単に言える」の、簡単に言えるものが law です。Law は本番のコードを読まなくても結果を予想できるように書いた約束の文です[^law]。
 
-Model は law から作ります。Law の 1 文が、model の規則 1 つに対応します[^rule]。Law を短い文で言えれば、model も単純になります。
+Model は law から作ります。Law の 1 文が model の規則 1 つに対応します[^rule]。Law を短い文で言えれば、model も単純になります。
 
 経験的に向いていそうと思ったのは、law には現れない要求（速さ、保存先、フレームワークとの接続など）に応えるために、コードが複雑になっているものです。Model はそうした要求を無視できるので、単純に書けます。
 
@@ -156,7 +156,7 @@ Model は law から作ります。Law の 1 文が、model の規則 1 つに�
 
 公式の文書が挙げている例です。優先度の高い未完了のタスクを 10 件、常に最新に保つ機能に対して、model はタスクを素の `Map` に持ち、絞り込み、並べ替えて、先頭の 10 件を取るだけです[^map]。
 
-本番は、更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。Model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
+本番は更新のたびに全件を並べ直さずに済ませる工夫で込み入りやすい部分と言えそうです。Model は速さを気にしなくてよいので、毎回全件を見る素直な書き方で済みます。
 
 ---
 
@@ -169,9 +169,9 @@ Model はフックも localStorage も URL も持たず、素のデータだけ�
 
 #### ・1 つの画面に複数機能の状態が同居している
 
-1 つの振る舞いが、別の状態と絡みながら実装されているものです。2 つ目の題材の将棋の盤では、指した手順が、駒の選択や読み筋の再生と一緒に動いていました。
+1 つの振る舞いが別の状態と絡みながら実装されているものです。2 つ目の題材の将棋の盤では、指した手順が駒の選択や読み筋の再生と一緒に動いていました。
 
-Model は、その振る舞いに関わる状態だけを持てば済みます。
+Model はその振る舞いに関わる状態だけを持てば済みます。
 
 公式の文書にも、これに当たる注意があります。Model は本番と同じくらい信頼しにくいものになりうるので、2 つ目の実装になるまで状態を足し続けてはいけない、という内容です[^second-impl]。
 
@@ -202,11 +202,11 @@ Model は、その振る舞いに関わる状態だけを持てば済みます�
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-start.html)
 
-対象の Web アプリは、シード値からランダムなコンテンツを生成して画面に 1 つずつ表示するものです。同じシード値からはいつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
+対象の Web アプリはシード値からランダムなコンテンツを生成して画面に 1 つずつ表示するものです。同じシード値からはいつも同じコンテンツができます。これまでに表示したシード値は localStorage に記録し、現在のシード値は URL にも入れています。
 
 起動時はこの 2 つから表示するシード値を決めます。記録が空で URL にもシード値が無いと、表示するシード値が `undefined` になり、それを受け取った生成処理が無限ループになっていました。単純なテストケースの漏れですが、機能追加の際にこの組み合わせが起こりうる状況となってから、約 10 か月気づかないままでした。
 
-修正前のコードから、該当する部分を抜き出すと次のとおりです。
+修正前のコードから該当する部分を抜き出すと次のとおりです。
 
 ```ts
 // これまでに表示したシード値の記録。空のときは { seeds: [], currentIndex: -1 }
@@ -223,7 +223,7 @@ const currentSeed = sharedSeed ?? historyData.seeds[historyData.currentIndex]
 :::message
 **型チェックをすり抜けた理由**
 
-TypeScript は、配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。
+TypeScript は配列の範囲外を読む場合も、既定では要素の型（ここでは `number`）とみなします。`tsconfig.json` で `noUncheckedIndexedAccess` を有効にすれば、型が `number | undefined` になり、型チェックでも気づけます。
 
 この設定は `strict` には含まれないので、別に指定が必要です。このアプリは Vite の `react-ts` の雛形から始めましたが、雛形には入っておらず、気づかないままでした（2026 年 12 月時点の雛形にも入っていません）。TypeScript 5.9 の `tsc --init` で作る `tsconfig.json` では、有効になっています。
 :::
@@ -234,7 +234,7 @@ TypeScript は、配列の範囲外を読む場合も、既定では要素の型
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-start-law.html)
 
-Model のうち、起動時に表示するシード値を予想する部分は次のとおりです（コメントは説明のために足しました）。
+Model のうち、起動時に表示するシード値を予想する部分は次のとおりです。
 
 :::details 題材 1 の model 定義
 ```ts
@@ -282,13 +282,13 @@ Model は特別な仕組みではなく、law を場合分けとして素直に�
 - **玉のいるマスへ駒を動かすと、玉が消える**: 実際の対局では、玉が取られる前に勝負が付きます。玉を駒台へ移すと消えてしまうことには気づいて防いでいたのに、玉を取る動かし方は残っていました
 - **自分の番に相手の駒を動かすと、自分の指し手として採点される**: 実際の対局では、自分の番に相手の駒を動かすことはありません。この場合は盤面編集だと分かるのに、採点の処理がそれを見分けていませんでした
 
-どちらも、実際の対局では起こらない動かし方です。ルールに合わない動かし方もできるように作ったのに、その先で何が起こるかは思い浮かびませんでした。単にテストケースを書き落としただけでなく、将棋を知っているからこそ、意識から外れていたのかもしれません。生成器は、操作として可能であれば、こうした動かし方も試します。
+どちらも実際の対局では起こらない動かし方です。ルールに合わない動かし方もできるように作ったのに、その先で何が起こるかは思い浮かびませんでした。単にテストケースを書き落としただけでなく、将棋を知っているからこそ、意識から外れていたのかもしれません。生成器は操作として可能であれば、こうした動かし方も試します。
 
 どう振る舞うべきかを law として決めてから、コードを直しました。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-board-law.html)
 
-Model では、law の 1 文が規則 1 つになります。盤のマスを選んだときの model から、好きに動かせるモードの部分を抜き出すと次のとおりです（コメントは説明のために足しました）。
+Model では、law の 1 文が規則 1 つになります。盤のマスを選んだときの model から、好きに動かせるモードの部分を抜き出すと次のとおりです。
 
 :::details 題材 2 の model 定義
 ```ts
@@ -308,11 +308,11 @@ const tapSquare = (m: MSession, q: SquareRef): MSession => {
 ```
 :::
 
-Model が持つのは、モード、局面の手順、その中の位置、選んでいる駒などです。画面の描画や、読み筋の再生、評価の表示といった同じ画面の別の機能は出てきません。
+Model が持つのは、モード、局面の手順、その中の位置、選んでいる駒などです。画面の描画や読み筋の再生、評価の表示といった同じ画面の別の機能は出てきません。
 
 ## まとめ
 
-TanStack Oracles を適用し易い箇所を、自分なりに解釈してみました：
+TanStack Oracles を適用しやすい箇所を自分なりに解釈してみました：
 
 - **素朴な短い実装と比べて、コードが複雑になっている箇所**:
   複数の場所に分かれた状態から、表示する内容を決める処理など
@@ -327,11 +327,11 @@ TanStack Oracles を適用し易い箇所を、自分なりに解釈してみま
 そこで気付いた利点は 3 つあります：
 
 - **テストケースの考慮漏れを減らせる**:
-  題材 1 はパターンの考慮漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。確率的に稀なパターンだと 1 回の検査で必ず見つかるとは限りませんが、コードを読むだけでは AI も見落とすような場合に、気付きやすそうです
+  題材 1 はパターンの考慮漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。確率的に稀なパターンだと 1 回の検査で必ず見つかるとは限りませんが、コードを読むだけでは AI も見落とすような場合に気付きやすそうです
 - **仕様の曖昧な部分に気付ける**:
-  law を書くには、「この場合はどう振る舞うべきか」を決める必要があります。検査を組み立てるのはコーディングエージェントに任せられても、ここは人が決めるところでした
+  Law を書くには、「この場合はどう振る舞うべきか」を決める必要があります。検査を組み立てるのはコーディングエージェントに任せられても、ここは人が決めるところでした
 - **不要なコードが見つかる**:
-  gap check のおかげで、起こらない場合に備えた冗長なコードを消せました
+  Gap check のおかげで、起こらない場合に備えた冗長なコードを消せました
 
 「この部分は全てのケースを考慮できていますか？」と聞かれて自信が無い方は、ぜひ試してみてはいかがでしょうか？
 
@@ -342,6 +342,7 @@ TanStack Oracles を適用し易い箇所を、自分なりに解釈してみま
 [^faults]: "Independent models judge the behavior, and deliberately introduced faults test whether the checks notice failures." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L9-L10)
 [^roles]: "You decide the rules; the agent builds checks that explore generated inputs and sequences of operations." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L8-L9)
 [^oracle-term]: "The parts that judge production behavior: law, histories, model, driver, and check." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L25)
+[^test-oracle]: "A test oracle supplies a judgment about correct behavior." — [docs/concepts/understanding-oracles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/concepts/understanding-oracles.md?plain=1#L30)
 [^combine]: "It combines property-based testing, model-based testing, fuzzing and mutation testing." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L7-L8)
 [^criterion]: "Look for behavior that is easy to break, and whose right answer is simpler to state than the code that produces it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L261-L262)
 [^law]: "law: A promised behavior, stated so that a reader could predict an observation without reading production." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L11)
