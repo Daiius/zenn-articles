@@ -14,13 +14,13 @@ TanStack Oracles は、「こう振る舞うべき」という約束（law）を
 
 実装の不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、TanStack Oracles の目的の 1 つです[^purpose]。TanStack DB の開発で導入されており、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と紹介されています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
 
-> 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
+> 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、全て `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
 ### どんな仕組みか？
 
 Law は例えば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。個別にテストケースを書く感覚と異なり少し抽象化を意識して、「全てのテストケースをカバーできる性質」を書いているイメージをしています。
 
-検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式が oracle です[^oracle-term]。テストの結果が正しいかを判定する仕組みを指す、以前からある用語 "test oracle" に由来します[^test-oracle]。
+検査対象のコードが law を守っているかは、まず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式が oracle です[^oracle-term]。テストの結果が正しいかを判定する仕組みを指す、以前からある用語 "test oracle" に由来します[^test-oracle]。
 
 ```html-embed
 <div class="slide">
@@ -343,13 +343,13 @@ Law は例えば「容量 n のキャッシュは、最近使われた n 個の�
 </style>
 ```
 
-スキル（`SKILL.md`）は、対象を探す、検査を設計する、レビューする、といった作業ごとの手順書で、npm パッケージに同梱されています。検査の実行には Vitest と fast-check も使うので、無ければ一緒に入ります[^install]。その後 lint の設定と、`AGENTS.md`（または `CLAUDE.md`）への oracle の扱い方が記述されます[^setup]。
+スキル（`SKILL.md`）は、対象を探す、検査を設計する、レビューする、といった作業ごとの手順書で、npm パッケージに同梱されています。検査の実行には Vitest と fast-check も使うので、無ければ一緒に入ります[^install]。その後、lint の設定と、`AGENTS.md`（または `CLAUDE.md`）への oracle の扱い方の追記が足されます[^setup]。
 
 ### Oracle ファイルはどんな構成？
 
 検査は `*.oracle.test.ts` に書かれます。中身は `oracleProperty` に law・入力の生成・model・driver・check を別々の部品として渡す形です[^parts]。
 
-後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出したものを折り畳みの中に示します。Law や model の定義 + fast-check の入力自動生成の仕組み + vitest テストケース自動生成関数、といったところです。
+後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出したものを折り畳みの中に示します。Law や model の定義 + fast-check の入力自動生成の仕組み + Vitest テストケース自動生成関数、といったところです。
 
 :::details 生成される *.oracle.test.ts の概要
 ```ts
@@ -511,7 +511,7 @@ Law、model、oracle といった概念を押さえても、**「じゃあフロ
 
 ## 適用しやすく感じた箇所
 
-ここから先の 3 つは個人開発の Web アプリに適用して感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
+ここから先は個人開発の Web アプリに適用して感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
 前提として、ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードであることが望ましそうです。
 
@@ -556,7 +556,7 @@ Law、model、oracle といった概念を押さえても、**「じゃあフロ
       <p class="lead">パターンが増える理由<span class="eg">（例: 端末とサーバの同期）</span></p>
       <ul class="causes one">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg><div><b>順序の入れ替わり</b><small>別の端末やタブが<wbr>先に同期していた</small></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><div><b>データの重複</b><small>同じ名前の記録が<wbr>両方にあった</small></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><div><b>データの重複</b><small>同じ id の記録が<wbr>両方にあった</small></div></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="4 4"/></svg><div><b>値の欠け</b><small>記録の日時が<wbr>分からなかった</small></div></li>
       </ul>
     </section>
@@ -623,8 +623,6 @@ Law、model、oracle といった概念を押さえても、**「じゃあフロ
 </style>
 ```
 
-
-
 ### ◎ 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
 
 公式の基準にあった「何が正しい答えかは簡単に言える」の、簡単に言えるものが law です。Law は本番のコードを読まなくても結果を予想できるように書いた約束の文です[^law]。
@@ -672,8 +670,8 @@ Model はその振る舞いに関わる状態だけを持てば済みます。
 
 経験的に当てはまりそうな気がするのはこの例です：
 
-- 端末とサーバの記録と同期。別の端末・タブが異なるデータを先に同期したら？ 同じ id の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ全パターン
-  - Model には場合ごとの答えを短く書けます。一方、実装がすべての場合で正しく振る舞うかは、読んでも把握しきれないかもしれません
+- 端末とサーバの記録の同期。別の端末・タブが異なるデータを先に同期したら？ 同じ id の記録が両方にあったら？ 日時が分からなかったら？といった個別パターン + その組み合わせ全パターン
+  - Model には場合ごとの答えを短く書けます。一方、実装が全ての場合で正しく振る舞うかは、読んでも把握しきれないかもしれません
 
 ## 実際にフロントエンド開発で当ててみた例
 
@@ -1071,7 +1069,7 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 
 - **素朴な短い実装と比べて、コードが複雑になっている箇所**:
   複数の場所に分かれた状態から、表示する内容を決める処理など
-- **取りうる状態や操作のパターンが多く、人がテストケースを網羅しきれない箇所**:
+- **取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない箇所**:
   いろいろな順番で操作できる、複数モードや機能が同居する UI など
 
 個人開発でフロントエンドに実際に適用してみたケースを 2 つ紹介しました：
@@ -1079,11 +1077,11 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 - **起動時のランダムコンテンツの決定**
 - **将棋の盤で駒を自由に動かす操作**
 
-そこで気付いた利点は 3 つあります：
+そこで気づいた利点は 3 つあります：
 
 - **テストケースの考慮漏れを減らせる**:
-  題材 1 はパターンの考慮漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。確率的に稀なパターンだと 1 回の検査で必ず見つかるとは限りませんが、コードを読むだけでは AI も見落とすような場合に気付きやすそうです
-- **仕様の曖昧な部分に気付ける**:
+  題材 1 はパターンの考慮漏れ、題材 2 は将棋を知っているからこそ意識から外れていた操作でした。確率的に稀なパターンだと 1 回の検査で必ず見つかるとは限りませんが、コードを読むだけでは AI も見落とすような場合に気づきやすそうです
+- **仕様の曖昧な部分に気づける**:
   Law を書くには、「この場合はどう振る舞うべきか」を決める必要があります。検査を組み立てるのはコーディングエージェントに任せられても、ここは人が決めるところでした
 - **不要なコードが見つかる**:
   Gap check のおかげで、起こらない場合に備えた冗長なコードを消せました
@@ -1126,4 +1124,4 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 [^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
 [^alongside]: "Start with one function, feature or troublesome interaction. Keep the oracle alongside your existing tests, or ask the agent to port the tests into your unit-test suite." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L13-L15)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:9c6723b9b1ef84cfb03d84828e8b40c63553e65827ea427838c348c65ca1ad2e（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:4c34a37dd50a0212242a605024d0758492215e9daf0316f546826915469e2588（直接編集しない） -->
