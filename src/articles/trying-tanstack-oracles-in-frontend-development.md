@@ -10,13 +10,15 @@ publication_name: "chot"
 ## TanStack Oracles って何？
 @[card](https://tanstack.com/oracles/latest)
 
-「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を主に AI が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
+TanStack Oracles は、「こう振る舞うべき」という約束（law）を人間が決め、それを元に正しい答えを計算する小さなプログラム（model）を主に AI が作成し、検査対象のコードが law を守っているかを確かめるテストの道具です。
 
-不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、公式が挙げる目的の 1 つです[^purpose]。たとえば TanStack DB の開発者は、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と書いています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
+実装の不具合を見つけることに加えて、**コーディングエージェントに難しい変更を任せやすくする**ことも、TanStack Oracles の目的の 1 つです[^purpose]。TanStack DB の開発で導入されており、守るべき振る舞いを model で確かめながら、エージェントが複雑な内部の仕組みを差し替えられる、と紹介されています[^motive]。決めた振る舞いは law や model として残るので、次に作業するエージェントにも引き継がれます[^memory]。
+
+> 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
 
 ### どんな仕組みか？
 
-Law はたとえば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。
+Law は例えば「容量 n のキャッシュは、最近使われた n 個のキーを保つ」[^law-example]のような、人が読める短い文で書かれた「検査対象に守らせたい性質」です。個別にテストケースを書く感覚と異なり少し抽象化を意識して、「全てのテストケースをカバーできる性質」を書いているイメージをしています。
 
 検査対象のコードが law を守っているかは、先ず入力を自動で大量に作り → その 1 つ 1 つを model と検査対象のコードの両方に与えて → 結果が一致するかで確かめます[^compare]。この law・model・比較など、正しさの判定に使う部品の一式が oracle です[^oracle-term]。テストの結果が正しいかを判定する仕組みを指す、以前からある用語 "test oracle" に由来します[^test-oracle]。
 
@@ -26,24 +28,21 @@ Law はたとえば「容量 n のキャッシュは、最近使われた n 個�
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/gapcheck.html)
 
-Law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。
+ここまでの流れで law を決めるのは人で、検査を組み立てるのはコーディングエージェント、という分担が想定されています[^roles]。
 
 ### 導入すると、どこに何が入る？
 
-公式が案内している始め方は、コーディングエージェントにプロンプトを 1 つ貼ることです[^try]。エージェントがスキルの手順に沿って、足りないパッケージの導入 → 対象の調査 → law の提案 → 検査の作成までを進めます。
+インストールはコーディングエージェントが主導で行います。公式は手順としてプロンプトを 1 つ案内しています[^try]。貼ると、エージェントが必要なパッケージを入れ、検査を作るところまで進めます。このとき入るものを図にまとめました。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/install.html)
 
-スキル（`SKILL.md`）は、対象を探す、検査を設計する、レビューする、といった作業ごとの手順書です。npm パッケージに同梱されています。検査の実行には Vitest と fast-check も使うので、無ければ一緒に入ります[^install]。
-
-試した結果を残して使い続けると決めたら、`oracles-setup` というスキルで残りの設定をします[^setup]。`AGENTS.md`（または `CLAUDE.md`）に oracle の扱い方が追記され、次に作業するエージェントも同じ進め方に沿えるようになります。
+スキル（`SKILL.md`）は、対象を探す、検査を設計する、レビューする、といった作業ごとの手順書で、npm パッケージに同梱されています。検査の実行には Vitest と fast-check も使うので、無ければ一緒に入ります[^install]。その後 lint の設定と、`AGENTS.md`（または `CLAUDE.md`）への oracle の扱い方が記述されます[^setup]。
 
 ### Oracle ファイルはどんな構成？
 
 検査は `*.oracle.test.ts` に書かれます。中身は `oracleProperty` に law・入力の生成・model・driver・check を別々の部品として渡す形です[^parts]。
 
-後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出したものを折り畳みの中に示します。
-Law や model の定義 + fast-check の入力自動生成の仕組み + vitest テストケース自動生成関数、といったところです。
+後半で紹介する 1 つ目の題材のファイルから、骨組みだけを抜き出したものを折り畳みの中に示します。Law や model の定義 + fast-check の入力自動生成の仕組み + vitest テストケース自動生成関数、といったところです。
 
 :::details 生成される *.oracle.test.ts の概要
 ```ts
@@ -98,8 +97,6 @@ oracleProperty({
 
 `law` には約束の文（`statement`）に加えて、その約束の出どころ（`authority`）と、この検査では確かめていないこと（`limits`）も書きます。普通の Vitest のテストファイルなので、`vitest` でそのまま実行できます。Model の例は後半の題材ごとに載せます。
 
-> 引用の原文は、TanStack DB の開発者のブログ記事[^motive]を除いて、すべて `@tanstack/oracles` 0.0.7（2026-12-11 公開）の同梱文書からです。日本語は私の要約です。
-
 ## TanStack Oracles、どこにどう使えるの？
 
 Law、model、oracle といった概念を押さえても、**「じゃあフロントエンド開発ではどこに使えるの？」と言われるとピンと来づらい印象です。**
@@ -133,15 +130,13 @@ Law、model、oracle といった概念を押さえても、**「じゃあフロ
 
 ここから先の 3 つは個人開発の Web アプリに適用して感じたことです。公式の基準と重なる部分が多いですが、より具体的に表現してみます。
 
+前提として、ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードであることが望ましそうです。
+
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/overview.html)
 
-### （前提）単体テストしやすい箇所
 
-ロジックが純粋関数に分かれているなど、単体テストしやすい構成になっているコードには当てやすかったです。
 
-これは公式の文書にある条件ではありません。公式が書いているのは、TanStack Oracles が既存のテスト手法の組み合わせだという点までです[^combine]。
-
-### 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
+### ◎ 素朴な短い実装と比べ、様々な要求のためコードが複雑になっている箇所
 
 公式の基準にあった「何が正しい答えかは簡単に言える」の、簡単に言えるものが law です。Law は本番のコードを読まなくても結果を予想できるように書いた約束の文です[^law]。
 
@@ -180,7 +175,7 @@ Model はその振る舞いに関わる状態だけを持てば済みます。
 ただし、小さければ正しいとは書いていません。小さい model は点検しやすいだけです[^small]。
 :::
 
-### 取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない箇所
+### ◎ 取りうる状態や出力のパターンが多く、人がテストケースを網羅しきれない箇所
 
 公式の文書は、例を書くテストが見逃す不具合を見つけられる理由として、誰も書き出さなかった組み合わせを生成器が試すことを挙げています[^combos]。
 
@@ -197,8 +192,7 @@ Model はその振る舞いに関わる状態だけを持てば済みます。
 
 ### 1 つ目の題材: 起動時のランダムコンテンツの決定
 
-表示に使う状態が localStorage、URL、React の state に分かれているアプリで、特定の条件で無限ループが発生する状況でした。
-それぞれのデータが欠けていたり、食い違ったりしたときにどうするかのパターンを網羅できていませんでした。
+表示に使う状態が localStorage、URL、React の state に分かれているアプリで、特定の条件で無限ループが発生する状況でした。それぞれのデータが欠けていたり、食い違ったりしたときにどうするかのパターンを網羅できていませんでした。
 
 @[html-embed](figures/trying-tanstack-oracles-in-frontend-development/case-start.html)
 
@@ -333,7 +327,7 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 - **不要なコードが見つかる**:
   Gap check のおかげで、起こらない場合に備えた冗長なコードを消せました
 
-「この部分は全てのケースを考慮できていますか？」と聞かれて自信が無い方は、ぜひ試してみてはいかがでしょうか？
+「この部分は全てのケースを考慮できていますか？」と聞かれて自信が無い箇所に、ぜひ試してみてはいかがでしょうか？
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
 [^motive]: "They make ambitious changes practical: an agent can replace complicated machinery while an independent model verifies the behavior it must preserve." — [TanStack DB 1.0 RC1: Going All In on Oracles](https://tanstack.com/blog/tanstack-db-1.0-rc1-going-all-in-on-oracles)
@@ -343,7 +337,6 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 [^roles]: "You decide the rules; the agent builds checks that explore generated inputs and sequences of operations." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L8-L9)
 [^oracle-term]: "The parts that judge production behavior: law, histories, model, driver, and check." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L25)
 [^test-oracle]: "A test oracle supplies a judgment about correct behavior." — [docs/concepts/understanding-oracles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/concepts/understanding-oracles.md?plain=1#L30)
-[^combine]: "It combines property-based testing, model-based testing, fuzzing and mutation testing." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L7-L8)
 [^criterion]: "Look for behavior that is easy to break, and whose right answer is simpler to state than the code that produces it." — [skills/oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L261-L262)
 [^law]: "law: A promised behavior, stated so that a reader could predict an observation without reading production." — [docs/glossary.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/glossary.md?plain=1#L11)
 [^rule]: "Each model rule is one sentence of the law." — [docs/model-styles.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/docs/model-styles.md?plain=1#L9)

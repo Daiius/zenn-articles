@@ -1,7 +1,6 @@
 <div class="slide">
   <h2>導入すると、どこに何が入るか</h2>
   <section class="try">
-    <h3>まず試すとき</h3>
     <div class="box">
       <p><code>node_modules/<wbr>@tanstack/oracles/</code><small>npm パッケージ</small></p>
       <ul>
@@ -11,16 +10,9 @@
       </ul>
     </div>
     <div class="box">
-      <p><b>テストの置き場所</b></p>
+      <p><b>リポジトリのファイル</b></p>
       <ul>
       <li><div><code>*.oracle.test.ts</code><small>law・model・比較など</small></div><i></i><span>エージェントが書き、<wbr>Vitest の上で動く</span></li>
-      </ul>
-    </div>
-  </section>
-  <section class="keep">
-    <h3><b>＋</b>続けて使うとき</h3>
-    <div class="box">
-      <ul>
       <li><div><code>AGENTS.md</code><small>oracle の扱い方</small></div><i></i><span>次に作業する<wbr>エージェントが読む</span></li>
       <li><div><b>ESLint の設定</b><small>oracle 用の規則</small></div><i></i><span>oracle の書き方の<wbr>誤りを見つける</span></li>
       </ul>
@@ -33,13 +25,10 @@
   body { margin:0; background:var(--bg); }
   .slide { padding:14px; color:var(--text); line-height:1.4; display:flex; flex-direction:column; gap:10px;
            font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
-  .slide h2, .slide h3, .slide p, .slide ul, .slide li { margin:0; padding:0; list-style:none; }
+  .slide h2, .slide p, .slide ul, .slide li { margin:0; padding:0; list-style:none; }
   h2 { font-size:20px; letter-spacing:.02em; }
   section { border-radius:12px; padding:8px 10px 10px; display:flex; flex-direction:column; gap:8px; }
-  .try { background:var(--abg); } .keep { background:var(--base); }
-  .slide h3 { font-size:15px; text-align:center; color:var(--a); }
-  .slide .keep h3 { color:var(--text); }
-  .keep h3 b { font-weight:400; margin-right:2px; }
+  .try { background:var(--abg); }
   .box { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:13px; }
   .box p { padding-bottom:4px; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
   .slide code { padding:0; background:none; color:inherit; font:700 13px ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans JP",monospace; }
@@ -58,7 +47,6 @@
     .slide { padding:8px; gap:6px; }
     h2 { font-size:16px; }
     section { padding:6px; gap:6px; }
-    .slide h3 { font-size:14px; }
     .box { padding:4px 8px; font-size:12px; }
     .slide code { font-size:12px; }
     .box li { grid-template-columns:1.1fr 22px 1fr; padding:4px 0; }
