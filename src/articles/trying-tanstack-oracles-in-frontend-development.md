@@ -3,7 +3,7 @@ title: "TanStack Oracles をフロントエンド開発で試した話"
 emoji: "🏛️"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["tanstack", "tanstackoracles", "typescript", "test", "frontend"]
-published: false
+published: true
 publication_name: "chot"
 ---
 

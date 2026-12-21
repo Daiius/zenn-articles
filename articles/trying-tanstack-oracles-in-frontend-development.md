@@ -3,7 +3,7 @@ title: "TanStack Oracles をフロントエンド開発で試した話"
 emoji: "🏛️"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["tanstack", "tanstackoracles", "typescript", "test", "frontend"]
-published: false
+published: true
 publication_name: "chot"
 ---
 
@@ -1124,4 +1124,4 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 [^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
 [^alongside]: "Start with one function, feature or troublesome interaction. Keep the oracle alongside your existing tests, or ask the agent to port the tests into your unit-test suite." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L13-L15)
 
-<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:4c34a37dd50a0212242a605024d0758492215e9daf0316f546826915469e2588（直接編集しない） -->
+<!-- generated: src/articles/trying-tanstack-oracles-in-frontend-development.md sha256:04aa329dea829c813fd8fe0fdd1a1d59137aa5acf9eba518cb37c44ff3de42e1（直接編集しない） -->
