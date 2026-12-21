@@ -327,6 +327,15 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 - **不要なコードが見つかる**:
   Gap check のおかげで、起こらない場合に備えた冗長なコードを消せました
 
+一方で、気になった点は 2 つあります：
+
+- **それなりに手間がかかる**:
+  Law を決め、model や検査をエージェントと作り込む作業が要ります
+- **通常の単体テストよりリソースを使う**:
+  入力を大量に生成して検査するためです。コードをわざと壊しては検査を繰り返す gap check は、特に時間がかかりました
+
+そのため、全てのテストを oracle にするのではなく、向いた箇所を選んで使うのが良さそうです。公式も、1 つの関数や機能から始めて、既存のテストと並べて使う形を案内しています[^alongside]。
+
 「この部分は全てのケースを考慮できていますか？」と聞かれて自信が無い箇所に、ぜひ試してみてはいかがでしょうか？
 
 [^purpose]: "Use it with a coding agent to find bugs, tackle difficult changes and build more ambitious software." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L3-L5)
@@ -354,3 +363,4 @@ TanStack Oracles を適用しやすい箇所を自分なりに解釈してみま
 [^try]: "Open a coding agent in a project you know well and paste this prompt:" — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L19-L27)
 [^install]: "the minimal installs that an oracle needs to run: `@tanstack/oracles`, `fast-check`, and `vitest` when `package.json` does not list them" — [oracles-explore/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-explore/SKILL.md?plain=1#L173-L174)
 [^setup]: "Install the latest releases, add the lint preset and the Vitest config, write the agent instructions, make the oracle skills findable by coding agents, and run the oracle through the gap check." — [oracles-setup/SKILL.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/skills/oracles-setup/SKILL.md?plain=1#L3)
+[^alongside]: "Start with one function, feature or troublesome interaction. Keep the oracle alongside your existing tests, or ask the agent to port the tests into your unit-test suite." — [README.md](https://github.com/TanStack/oracles/blob/8b8a3d1ee4dcfffcc331069c9d2026e39d054902/packages/oracles/README.md?plain=1#L13-L15)
